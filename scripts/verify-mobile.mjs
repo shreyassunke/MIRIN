@@ -115,12 +115,33 @@ const feed = page.getByRole("region", { name: /Swipe up or down/ });
 await expect("vertical feed is labelled", () => feed.isVisible());
 const before = await feed.getAttribute("aria-label");
 const frame = await page.locator("[data-exercise-frame]").boundingBox();
+const phoneFrame = await page.locator(".today-phone-frame").boundingBox();
+await expect("exercise frame fills the phone column", () => {
+  if (!frame || !phoneFrame) return false;
+  return frame.height > phoneFrame.height * 0.55;
+});
+await expect("active page still has the 3D stage", () =>
+  page.locator("[data-exercise-frame] .weight-stage").first().isVisible(),
+);
+const name = page.getByRole("button", { name: /, history and form$/ }).first();
+const figures = page.getByRole("textbox", { name: /^Weight \(/ }).first();
+const nameAtRest = await name.boundingBox();
+const weightAtRest = await figures.boundingBox();
+await page.screenshot({ path: `${OUT}/full-card.png` });
 if (frame && before && /of [2-9]/.test(before)) {
-  await page.mouse.move(frame.x + frame.width / 2, frame.y + frame.height * 0.45);
+  const startY = frame.y + Math.min(frame.height * 0.42, (nameAtRest?.y ?? frame.y) + 80);
+  await page.mouse.move(frame.x + frame.width / 2, startY);
   await page.mouse.down();
-  await page.mouse.move(frame.x + frame.width / 2, frame.y + frame.height * 0.45 - 260, {
-    steps: 14,
+  await page.mouse.move(frame.x + frame.width / 2, startY - 180, { steps: 10 });
+  const nameMid = await name.boundingBox();
+  const weightMid = await figures.boundingBox();
+  await expect("swipe moves the name and the figures together", () => {
+    if (!nameAtRest || !weightAtRest || !nameMid || !weightMid) return false;
+    const nameDy = nameAtRest.y - nameMid.y;
+    const weightDy = weightAtRest.y - weightMid.y;
+    return nameDy > 40 && weightDy > 40 && Math.abs(nameDy - weightDy) < 28;
   });
+  await page.mouse.move(frame.x + frame.width / 2, startY - 280, { steps: 8 });
   await page.mouse.up();
   await page.waitForTimeout(1000);
 }
@@ -129,6 +150,7 @@ await expect("swipe up advances the exercise", async () => {
   return Boolean(label && /Exercise 2 of/.test(label));
 });
 await page.screenshot({ path: `${OUT}/feed-advanced.png` });
+await page.screenshot({ path: `${OUT}/full-card-advanced.png` });
 
 const weight = page.getByRole("textbox", { name: /^Weight \(/ }).first();
 const parked = await feed.getAttribute("aria-label");

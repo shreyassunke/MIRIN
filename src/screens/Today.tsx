@@ -1,4 +1,12 @@
-import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
+import {
+  useCallback,
+  useEffect,
+  useLayoutEffect,
+  useMemo,
+  useRef,
+  useState,
+  type ReactNode,
+} from "react";
 import { useGoalCeremony } from "../components/GoalCeremony";
 import { haptic } from "../lib/native";
 import { heaviest } from "../lib/goals";
@@ -88,7 +96,7 @@ import {
   ItemOverflow,
   RestPresetPanel,
 } from "../components/ItemOverflow";
-import { toCanonical, type InputMethod } from "../lib/units";
+import { toCanonical, type InputMethod, type Unit } from "../lib/units";
 import {
   resolveStageDraft,
   stageTotal,
@@ -334,6 +342,30 @@ function formatTodayDate(now = new Date()) {
   });
 }
 
+/** Phone page: the model stays in the stage, and this exercise's sets and figures ride with it. */
+function PhoneExerciseCard({
+  logs,
+  unit,
+  records,
+  children,
+}: {
+  logs: SetLog[];
+  unit: Unit;
+  records?: ReadonlySet<string>;
+  children: (dock: HTMLDivElement | null) => ReactNode;
+}) {
+  const [dock, setDock] = useState<HTMLDivElement | null>(null);
+  return (
+    <div className="exercise-card">
+      {children(dock)}
+      <div className="exercise-card-foot">
+        <LoggedSets sets={logs} unit={unit} records={records} />
+        <div ref={setDock} className="set-dock" />
+      </div>
+    </div>
+  );
+}
+
 function usePhoneLayout() {
   const query = "(max-width: 767px)";
   const [phone, setPhone] = useState(() =>
@@ -366,10 +398,6 @@ export function Today() {
     kind: "session" | "sticky";
   } | null>(null);
   const phone = usePhoneLayout();
-  const [setDock, setSetDock] = useState<HTMLDivElement | null>(null);
-  const assignDock = useCallback((node: HTMLDivElement | null) => {
-    setSetDock(node);
-  }, []);
   const { strikeMany } = useGoalCeremony();
   const loggingRef = useRef(false);
   const pageSwipeRef = useRef<HTMLDivElement>(null);
@@ -604,8 +632,6 @@ export function Today() {
     0,
     data.exercises.findIndex((e) => e.id === activeId),
   );
-  const loggedSets = loggedForActive;
-
   function patchDraft(exerciseId: string, partial: Partial<StageDraft>) {
     setDrafts((prev) => {
       const current = viewDrafts[exerciseId] ?? prev[exerciseId];
@@ -1225,66 +1251,88 @@ export function Today() {
                   ) : undefined
                 }
               >
-                {draft ? (
-                  <TodayExerciseStage
-                    exercise={exercise}
-                    draft={draft}
-                    unit={unit}
-                    live={exercise.id === activeId}
-                    onMode={(next) => setMode(next, exercise.id)}
-                    onReps={(reps) => patchDraft(exercise.id, { reps })}
-                    onDumbbell={(value) =>
-                      patchDraft(exercise.id, { dumbbell: value })
-                    }
-                    onManual={(value) =>
-                      patchDraft(exercise.id, { manualWeight: value })
-                    }
-                    onBar={(bar, plates) =>
-                      patchDraft(exercise.id, { barWeight: bar, plates })
-                    }
-                    onAttachment={(next) => setAttachment(next, exercise.id)}
-                    onVariation={(choice, movementId) =>
-                      void applySelection(exercise.id, choice, movementId)
-                    }
-                    onStation={(id) => void applySelection(exercise.id, null, id)}
-                    headerCaption={draft.loggingWarmup ? "Warm-up" : undefined}
-                    headerDock={
-                      phone && setDock && exercise.id === activeId
-                        ? setDock
-                        : null
-                    }
-                    suppressHeader={Boolean(
-                      phone && setDock && exercise.id !== activeId,
-                    )}
-                    prior={data.prefills[exercise.id] ?? []}
-                    todayLogs={logsByExercise.get(exercise.id) ?? []}
-                    dayTemplateId={data.dayTemplateId}
-                        logbook={
-                          !phone && exercise.id === activeId ? (
-                            <LoggedSets
-                              sets={loggedForActive}
-                              unit={unit}
-                              records={recordIds}
+                {draft
+                  ? (() => {
+                      const stage = (dock: HTMLDivElement | null) => (
+                        <TodayExerciseStage
+                          exercise={exercise}
+                          draft={draft}
+                          unit={unit}
+                          live={exercise.id === activeId}
+                          onMode={(next) => setMode(next, exercise.id)}
+                          onReps={(reps) => patchDraft(exercise.id, { reps })}
+                          onDumbbell={(value) =>
+                            patchDraft(exercise.id, { dumbbell: value })
+                          }
+                          onManual={(value) =>
+                            patchDraft(exercise.id, { manualWeight: value })
+                          }
+                          onBar={(bar, plates) =>
+                            patchDraft(exercise.id, { barWeight: bar, plates })
+                          }
+                          onAttachment={(next) =>
+                            setAttachment(next, exercise.id)
+                          }
+                          onVariation={(choice, movementId) =>
+                            void applySelection(exercise.id, choice, movementId)
+                          }
+                          onStation={(id) =>
+                            void applySelection(exercise.id, null, id)
+                          }
+                          headerCaption={
+                            draft.loggingWarmup ? "Warm-up" : undefined
+                          }
+                          headerDock={phone ? dock : null}
+                          suppressHeader={phone && dock == null}
+                          prior={data.prefills[exercise.id] ?? []}
+                          todayLogs={logsByExercise.get(exercise.id) ?? []}
+                          dayTemplateId={data.dayTemplateId}
+                          logbook={
+                            !phone && exercise.id === activeId ? (
+                              <LoggedSets
+                                sets={loggedForActive}
+                                unit={unit}
+                                records={recordIds}
+                              />
+                            ) : undefined
+                          }
+                          headerAction={
+                            <LogActionSwipe
+                              key={exercise.id}
+                              canDrop={
+                                (logsByExercise.get(exercise.id) ?? []).length >
+                                0
+                              }
+                              logLabel={
+                                draft.loggingWarmup
+                                  ? `Log warm-up ${formatWeight(stageTotal(draft))}×${draft.reps}`
+                                  : `Log ${formatWeight(stageTotal(draft))}×${draft.reps}`
+                              }
+                              dropAria={`Add a drop to set ${(logsByExercise.get(exercise.id) ?? []).length} of ${exercise.name}`}
+                              onLog={() => logCurrent(exercise.id)}
+                              onDrop={() => void logDrop(exercise.id)}
+                              rest={
+                                timerVisible && exercise.id === timerExerciseId
+                              }
                             />
-                          ) : undefined
-                        }
-                    headerAction={
-                      <LogActionSwipe
-                        key={exercise.id}
-                        canDrop={(logsByExercise.get(exercise.id) ?? []).length > 0}
-                        logLabel={
-                          draft.loggingWarmup
-                            ? `Log warm-up ${formatWeight(stageTotal(draft))}×${draft.reps}`
-                            : `Log ${formatWeight(stageTotal(draft))}×${draft.reps}`
-                        }
-                        dropAria={`Add a drop to set ${(logsByExercise.get(exercise.id) ?? []).length} of ${exercise.name}`}
-                        onLog={() => logCurrent(exercise.id)}
-                        onDrop={() => void logDrop(exercise.id)}
-                        rest={timerVisible && exercise.id === timerExerciseId}
-                      />
-                    }
-                  />
-                ) : null}
+                          }
+                        />
+                      );
+                      return phone ? (
+                        <PhoneExerciseCard
+                          logs={logsByExercise.get(exercise.id) ?? []}
+                          unit={unit}
+                          records={
+                            exercise.id === activeId ? recordIds : undefined
+                          }
+                        >
+                          {stage}
+                        </PhoneExerciseCard>
+                      ) : (
+                        stage(null)
+                      );
+                    })()
+                  : null}
               </TodayExercisePage>
             );
           })}
@@ -1335,20 +1383,7 @@ export function Today() {
       </div>
       ) : null}
 
-      {phone ? (
-        <div className="set-column">
-          <div className="set-log">
-            <LoggedSets
-              key={activeId ?? "none"}
-              sets={loggedSets}
-              unit={unit}
-              records={recordIds}
-            />
-            <div ref={assignDock} className="set-dock" />
-          </div>
-          {completeControl}
-        </div>
-      ) : null}
+      {phone && showComplete ? completeControl : null}
     </div>
     </div>
     {sheetFor &&

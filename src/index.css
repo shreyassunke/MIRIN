@@ -2318,9 +2318,8 @@ html[data-mode="light"] .nav-pill-item:active .nav-pill-label {
   cursor: move;
 }
 
-/* Phone column. The stage keeps the top half. The ledger holds one row
-   at the top of the bottom half, including before the first set, so the
-   figures do not move when a set prints. */
+/* Phone column. The day header stays. Under it, one exercise fills the
+   screen: name, model, logged sets, and figures move together. */
 .today-phone-frame,
 .today-phone-scroll,
 .today-lower {
@@ -2343,10 +2342,9 @@ html[data-mode="light"] .nav-pill-item:active .nav-pill-label {
 
   .today-phone-scroll {
     display: flex;
-    flex: none;
+    flex: 1 1 auto;
     flex-direction: column;
-    /* The instrument fills the top half, down to the figures. */
-    height: calc(58svh - max(1.25rem, env(safe-area-inset-top, 0px)));
+    height: auto;
     max-height: 100%;
     min-height: 0;
     overflow: hidden;
@@ -2411,7 +2409,6 @@ html[data-mode="light"] .nav-pill-item:active .nav-pill-label {
     flex: 1 1 auto;
     align-items: center;
     justify-content: flex-start;
-    padding-top: 0.25rem;
     width: 100%;
     min-height: 0;
     padding-top: 0;
@@ -2420,9 +2417,66 @@ html[data-mode="light"] .nav-pill-item:active .nav-pill-label {
     container-type: inline-size;
   }
 
+  /* The figures sit at the bottom of the exercise page, not in a second slab. */
+  .exercise-card {
+    display: flex;
+    flex: 1 1 auto;
+    flex-direction: column;
+    min-height: 0;
+  }
+
+  .exercise-card > .exercise-stage-body {
+    flex: 1 1 auto;
+    min-height: 0;
+  }
+
+  .exercise-card .load-pager-root,
+  .exercise-card .load-pager,
+  .exercise-card .load-readout {
+    flex: 1 1 auto;
+    min-height: 0;
+  }
+
+  .exercise-card .load-pager {
+    display: flex;
+    flex-direction: column;
+  }
+
+  .exercise-card .load-pager-track {
+    flex: 1 1 auto;
+    align-items: stretch;
+  }
+
+  .exercise-card .load-pager-page {
+    display: flex;
+    flex-direction: column;
+  }
+
+  .exercise-card .load-readout {
+    justify-content: center;
+  }
+
+  .exercise-card-foot {
+    display: flex;
+    flex: none;
+    flex-direction: column;
+    width: 100%;
+    min-height: 0;
+  }
+
+  .exercise-card-foot .set-dock {
+    flex: none;
+    align-items: center;
+    justify-content: center;
+    background: transparent;
+  }
+
   .set-finish {
     width: min(100%, 18rem);
-    margin-top: 0;
+    align-self: center;
+    flex: none;
+    margin-top: 0.25rem;
+    margin-bottom: 0.5rem;
   }
 
   /* The grouped pill keeps the 17px control size from the iOS 27 kit. */
@@ -2430,8 +2484,8 @@ html[data-mode="light"] .nav-pill-item:active .nav-pill-label {
     font-size: 17px;
   }
 
-  /* The lift name sits just under the day. The instrument takes the rest
-     of the slot and meets the figures. */
+  /* The lift name sits just under the day. The model fills the page and
+     meets the logged sets and the figures. */
   .exercise-deck-page > [data-exercise-stage] {
     display: flex;
     height: 100%;

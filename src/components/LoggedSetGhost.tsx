@@ -15,9 +15,13 @@ function prefersReducedMotion() {
 }
 
 function visibleLogPill(): HTMLElement | null {
-  const docked = document.querySelector(".set-dock .log-figure");
-  if (docked instanceof HTMLElement && docked.getBoundingClientRect().width > 0) {
-    return docked;
+  for (const pill of document.querySelectorAll(".set-dock .log-figure")) {
+    if (!(pill instanceof HTMLElement)) continue;
+    if (pill.closest("[inert]")) continue;
+    const rect = pill.getBoundingClientRect();
+    if (rect.width < 1 || rect.height < 1) continue;
+    if (rect.bottom < 0 || rect.top > window.innerHeight) continue;
+    return pill;
   }
   const pills = document.querySelectorAll("[data-log-bar] .log-figure");
   for (const pill of pills) {
