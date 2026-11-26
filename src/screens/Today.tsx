@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { useGoalCeremony } from "../components/GoalCeremony";
-import { confirmSetHaptic } from "../lib/native";
+import { haptic } from "../lib/native";
 import { heaviest } from "../lib/goals";
 import { useLiveQuery } from "dexie-react-hooks";
 import {
@@ -30,7 +30,6 @@ import {
 import {
   ensureExerciseRow,
   equipmentForExercise,
-  isGymMachineId,
   renameExercise,
   type ExerciseLibraryEntry,
 } from "../lib/library";
@@ -38,8 +37,10 @@ import type { CableAttachmentId } from "../lib/cableAttachment";
 import { supportsLaterality, type Laterality } from "../lib/laterality";
 import {
   choiceForDraft,
+  currentVariationId,
   draftPatchForVariation,
   variationById,
+  variationsFor,
   type VariationChoice,
 } from "../lib/variations";
 import {
@@ -74,12 +75,13 @@ import {
   TodayExerciseStage,
 } from "../components/TodayExerciseStage";
 import { NoteEditor } from "../components/NoteEditor";
-import { FormVideoPanel } from "../components/FormVideo";
-import { formClipsFor } from "../lib/formVideos";
+import { FormVideoButton } from "../components/FormVideo";
+import { ExerciseSheet } from "../components/ExerciseSheet";
 import {
   IconAddSet,
   IconNote,
   IconRemove,
+  IconReplace,
   IconRest,
   IconSuperset,
   IconWarmup,
@@ -98,7 +100,9 @@ import { RestClockProvider } from "../components/RestTimer";
 import { UnitToggle } from "../components/UnitToggle";
 import { DaySwitcher } from "../components/DaySwitcher";
 import { LoggedSets } from "../components/LoggedSetGhost";
-import { ExerciseQuote } from "../components/ExerciseQuote";
+import { SessionReceiptView } from "../components/SessionReceipt";
+import { loadSessionReceipt, type SessionReceipt } from "../lib/receipt";
+import { recordHits } from "../lib/records";
 
 interface TodayData {
   splitId: string;
@@ -369,24 +373,13 @@ export function Today() {
   const { strikeMany } = useGoalCeremony();
   const loggingRef = useRef(false);
   const pageSwipeRef = useRef<HTMLDivElement>(null);
-  const quoteTrackRef = useRef<HTMLDivElement>(null);
-  const paintQuote = useCallback((progress: number, dragging: boolean) => {
-    const track = quoteTrackRef.current;
-    const viewport = track?.parentElement;
-    if (!track || !viewport) return;
-    const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    const width = viewport.clientWidth;
-    const x = !width || reduced ? -Math.round(progress) * width : -progress * width;
-    track.style.transform = width
-      ? `translate3d(${x}px, 0, 0)`
-      : `translate3d(${-progress * 100}%, 0, 0)`;
-    viewport.classList.toggle(
-      "is-paging",
-      dragging || Math.abs(progress - Math.round(progress)) > 0.001,
-    );
-  }, []);
+  const [sheetFor, setSheetFor] = useState<{
+    exerciseId: string;
+    section: "history" | "form";
+  } | null>(null);
   /** Completing fills sets from last session, so it takes a second tap. */
   const [finishArmed, setFinishArmed] = useState(false);
+  const [receipt, setReceipt] = useState<SessionReceipt | null>(null);
   /** Per-exercise stage. Neighbors keep their own numbers so a swipe never borrows the previous page. */
   const [drafts, setDrafts] = useState<Record<string, StageDraft>>({});
 
@@ -507,6 +500,16 @@ export function Today() {
   }, [data, draftSeed, logsByExercise, unit]);
 
   const loggedForActive = activeId ? (logsByExercise.get(activeId) ?? []) : [];
+  const priorLogs = useLiveQuery(async () => {
+    if (!activeId) return [] as SetLog[];
+    const logs = await db.setLogs.where("exerciseId").equals(activeId).toArray();
+    const sessionId = data?.sessionId;
+    return sessionId ? logs.filter((log) => log.sessionId !== sessionId) : logs;
+  }, [activeId, data?.sessionId]);
+  const recordIds = useMemo(() => {
+    if (!priorLogs) return new Set<string>();
+    return new Set(recordHits(loggedForActive, priorLogs).map((hit) => hit.id));
+  }, [loggedForActive, priorLogs]);
 
   // Never leave the fill-and-complete confirmation armed behind the user.
   useEffect(() => {
@@ -530,9 +533,14 @@ export function Today() {
       setAddingExercise(false);
       setSwappingIndex(null);
       setEditingNote(null);
+      setSheetFor(null);
     },
     [data],
   );
+
+  if (receipt) {
+    return <SessionReceiptView receipt={receipt} onDone={() => setReceipt(null)} />;
+  }
 
   if (!data) {
     return <p className="text-sm text-muted">Loading…</p>;
@@ -638,32 +646,39 @@ export function Today() {
     void patchExercisePref(exerciseId, { preferredInputMethod: next });
   }
 
-  async function applyVariation(exerciseId: string, choice: VariationChoice) {
+  async function applySelection(
+    exerciseId: string,
+    choice: VariationChoice | null,
+    movementId: string | null,
+  ) {
     if (!data) return;
     const current = viewDrafts[exerciseId];
     const exercise = data.exercises.find((item) => item.id === exerciseId);
     if (!current || !exercise) return;
+    const station = movementId ?? current.station;
+    const options = variationsFor(exercise, movementId ?? current.station);
     const from = choiceForDraft(exercise, current);
-    if (from.id === choice.id) return;
+    const to =
+      (choice ? options.find((option) => option.id === choice.id) : null) ??
+      options.find((option) => option.id === from.id) ??
+      options[0] ??
+      choice;
+    if (!to) return;
+    if (to.id === from.id && (station ?? null) === (current.station ?? null)) return;
     const patch = draftPatchForVariation({
       exercise,
       from,
-      to: choice,
+      to,
       total: stageTotal(current),
       heldLoadLb: current.heldLoadLb,
       barWeight: current.barWeight,
       unit,
+      station,
     });
-    patchDraft(exerciseId, patch);
+    patchDraft(exerciseId, { ...patch, station: station ?? null });
     const sessionId = await ensureSession();
+    if (movementId) await setSessionStation(sessionId, exerciseId, movementId);
     await setSessionVariation(sessionId, exerciseId, patch.variationId ?? undefined);
-  }
-
-  async function applyStation(exerciseId: string, station: string) {
-    if (!isGymMachineId(station)) return;
-    patchDraft(exerciseId, { station });
-    const sessionId = await ensureSession();
-    await setSessionStation(sessionId, exerciseId, station);
   }
 
   function setAttachment(next: CableAttachmentId, exerciseId: string) {
@@ -695,8 +710,9 @@ export function Today() {
     const isWarmup = options?.forceWorking
       ? false
       : warmupDone < (data?.warmupTargets[exerciseId] ?? 0);
+    const id = newId();
     await db.setLogs.add({
-      id: newId(),
+      id,
       sessionId,
       exerciseId,
       setNumber,
@@ -711,7 +727,26 @@ export function Today() {
       variationId: options?.variationId,
       variationLabel: options?.variationLabel,
     });
-    void confirmSetHaptic();
+    if (isWarmup) {
+      void haptic("confirm");
+    } else {
+      const history = await db.setLogs.where("exerciseId").equals(exerciseId).toArray();
+      const prior = history.filter((log) => log.id !== id);
+      const marked = recordHits(
+        [
+          {
+            id,
+            sessionId,
+            exerciseId,
+            setNumber,
+            weight: weightLb,
+            reps: repsToLog,
+          },
+        ],
+        prior,
+      );
+      void haptic(marked.length > 0 ? "record" : "confirm");
+    }
     void strikeMany([
       { exerciseId, weightLb, priorBestLb: heaviest(existing) },
     ]);
@@ -810,9 +845,12 @@ export function Today() {
         ? (variationById(exercise, draft.variationId)?.equipment ??
           equipmentForExercise(exercise))
         : "other";
-      const variation = exercise
-        ? variationById(exercise, draft.variationId)
-        : null;
+      const spoken = exercise ? exerciseStageTitle(exercise, draft) : "";
+      const variationId = exercise
+        ? (draft.variationId ??
+          currentVariationId(exercise, draft) ??
+          variationById(exercise, draft.variationId, draft.station)?.id)
+        : undefined;
       await logSet(
         exerciseId,
         toCanonical(stageTotal(draft), unit),
@@ -820,8 +858,8 @@ export function Today() {
         draft.mode,
         breakdown,
         supportsLaterality(draft.mode, equipment) ? draft.laterality : undefined,
-        variation
-          ? { variationId: variation.id, variationLabel: variation.label }
+        exercise && spoken !== exercise.name && variationId
+          ? { variationId, variationLabel: spoken }
           : undefined,
       );
     } finally {
@@ -872,7 +910,19 @@ export function Today() {
       completed: true,
       finishedExerciseIds: data!.exercises.map((e) => e.id),
     });
+    let built: SessionReceipt | null = null;
+    try {
+      built = await loadSessionReceipt({
+        sessionId,
+        dayName: data?.dayName ?? "Workout",
+        finishedAt: new Date().toISOString(),
+        unit,
+      });
+    } catch {
+      /* The session is already closed. The stage returns without the receipt. */
+    }
     setFinishArmed(false);
+    if (built) setReceipt(built);
     setFollowDerived(true);
     setSelectedId(null);
     setTimerVisible(false);
@@ -1014,6 +1064,23 @@ export function Today() {
             <div className="header-pill">
               <UnitToggle />
               {activeExercise ? (
+                <FormVideoButton
+                  exerciseId={activeExercise.id}
+                  open={
+                    sheetFor?.exerciseId === activeExercise.id &&
+                    sheetFor.section === "form"
+                  }
+                  onToggle={() => {
+                    setSheetFor((current) =>
+                      current?.exerciseId === activeExercise.id &&
+                      current.section === "form"
+                        ? null
+                        : { exerciseId: activeExercise.id, section: "form" },
+                    );
+                  }}
+                />
+              ) : null}
+              {activeExercise ? (
                 <ItemOverflow
                   glyph="horizontal"
                   key={activeExercise.id}
@@ -1024,6 +1091,16 @@ export function Today() {
                       label: "Add exercise",
                       icon: <IconAddSet />,
                       onSelect: () => setAddingExercise(true),
+                    },
+                    {
+                      id: "rename",
+                      label: "Rename or swap",
+                      icon: <IconReplace />,
+                      onSelect: () => {
+                        setFollowDerived(true);
+                        setSelectedId(activeExercise.id);
+                        setSwappingIndex(activeIndex);
+                      },
                     },
                     {
                       id: "note",
@@ -1092,7 +1169,9 @@ export function Today() {
           index={activeIndex}
           frameKey={data.exerciseIds.join("\0")}
           gestureRootRef={pageSwipeRef}
-          onProgress={paintQuote}
+          axis="y"
+          enabled={sheetFor == null}
+          done={data.exercises.map((exercise) => finishedIds.has(exercise.id))}
           onIndexChange={(next) => {
             const id = data.exercises[next]?.id;
             if (!id) return;
@@ -1121,10 +1200,10 @@ export function Today() {
                     excludeSessionId={data.sessionId}
                   />
                 }
-                onReplace={() => {
+                onOpen={() => {
                   setFollowDerived(true);
                   setSelectedId(exercise.id);
-                  setSwappingIndex(index);
+                  setSheetFor({ exerciseId: exercise.id, section: "history" });
                 }}
                 replacing={
                   swappingIndex === index ? (
@@ -1164,8 +1243,10 @@ export function Today() {
                       patchDraft(exercise.id, { barWeight: bar, plates })
                     }
                     onAttachment={(next) => setAttachment(next, exercise.id)}
-                    onVariation={(choice) => void applyVariation(exercise.id, choice)}
-                    onStation={(id) => void applyStation(exercise.id, id)}
+                    onVariation={(choice, movementId) =>
+                      void applySelection(exercise.id, choice, movementId)
+                    }
+                    onStation={(id) => void applySelection(exercise.id, null, id)}
                     headerCaption={draft.loggingWarmup ? "Warm-up" : undefined}
                     headerDock={
                       phone && setDock && exercise.id === activeId
@@ -1178,11 +1259,15 @@ export function Today() {
                     prior={data.prefills[exercise.id] ?? []}
                     todayLogs={logsByExercise.get(exercise.id) ?? []}
                     dayTemplateId={data.dayTemplateId}
-                    logbook={
-                      !phone && exercise.id === activeId ? (
-                        <LoggedSets sets={loggedForActive} unit={unit} />
-                      ) : undefined
-                    }
+                        logbook={
+                          !phone && exercise.id === activeId ? (
+                            <LoggedSets
+                              sets={loggedForActive}
+                              unit={unit}
+                              records={recordIds}
+                            />
+                          ) : undefined
+                        }
                     headerAction={
                       <LogActionSwipe
                         key={exercise.id}
@@ -1208,7 +1293,7 @@ export function Today() {
       </div>
 
       {showLower ? (
-      <div className="today-lower">
+      <div className="today-lower" data-no-pager="">
       {activeId && (activeStickyNote || activeSessionNote || activeEditing) && (
         <div className="mt-2 text-left md:mt-4">
           {activeStickyNote && activeEditing !== "sticky" && (
@@ -1253,44 +1338,30 @@ export function Today() {
       {phone ? (
         <div className="set-column">
           <div className="set-log">
-            <LoggedSets key={activeId ?? "none"} sets={loggedSets} unit={unit} />
+            <LoggedSets
+              key={activeId ?? "none"}
+              sets={loggedSets}
+              unit={unit}
+              records={recordIds}
+            />
             <div ref={assignDock} className="set-dock" />
           </div>
           {completeControl}
         </div>
       ) : null}
     </div>
-    {data.exercises.length > 0 ? (
-      <div className="today-quote-viewport">
-        <div className="today-quote-track" ref={quoteTrackRef}>
-          {data.exercises.map((exercise) => {
-            const draft = viewDrafts[exercise.id];
-            const displayName = draft
-              ? exerciseStageTitle(exercise, draft)
-              : exercise.name;
-            return (
-              <div className="today-quote-page" key={exercise.id}>
-                <ExerciseQuote
-                  exerciseId={exercise.id}
-                  name={displayName}
-                  muscle={exercise.muscleGroup}
-                  titled
-                >
-                  {formClipsFor(exercise.id).length > 0 ? (
-                    <FormVideoPanel
-                      exerciseId={exercise.id}
-                      open
-                      className="quote-form"
-                    />
-                  ) : null}
-                </ExerciseQuote>
-              </div>
-            );
-          })}
-        </div>
-      </div>
-    ) : null}
     </div>
+    {sheetFor &&
+    activeExercise &&
+    sheetFor.exerciseId === activeExercise.id ? (
+      <ExerciseSheet
+        exerciseId={activeExercise.id}
+        name={activeDisplayName || activeExercise.name}
+        muscle={activeExercise.muscleGroup}
+        section={sheetFor.section}
+        onClose={() => setSheetFor(null)}
+      />
+    ) : null}
     </RestClockProvider>
   );
 }

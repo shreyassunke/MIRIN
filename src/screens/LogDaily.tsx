@@ -1,4 +1,13 @@
-import { useEffect, useId, useRef, useState, type RefObject } from "react";
+import {
+  useEffect,
+  useId,
+  useLayoutEffect,
+  useRef,
+  useState,
+  type ReactNode,
+  type RefObject,
+} from "react";
+import { Link } from "react-router-dom";
 import { useLiveQuery } from "dexie-react-hooks";
 import { db, type MeasurementEntry, type NutritionLog } from "../db/db";
 import {
@@ -59,6 +68,85 @@ function formatAmount(value: number) {
   return Number.isInteger(value)
     ? String(value)
     : String(parseFloat(value.toFixed(1)));
+}
+
+interface PlotPoint {
+  dateKey: string;
+  value: number;
+}
+
+/** UTC day index so the three traces share one horizontal scale. */
+function dayOrdinal(key: string) {
+  const [y, m, d] = key.split("-").map(Number);
+  return Math.floor(Date.UTC(y, m - 1, d) / 86_400_000);
+}
+
+const PLOT_H = 40;
+const PLOT_PAD_X = 8;
+const PLOT_PAD_Y = 8;
+
+/**
+ * Pixel coordinates for one lane. X is the shared calendar (today at the
+ * trailing edge). Y is that series only, padded so a flat line sits mid-lane.
+ */
+function plotCoords(
+  points: PlotPoint[],
+  from: string,
+  to: string,
+  width: number,
+  height: number,
+): { x: number; y: number }[] {
+  if (points.length === 0 || width <= 0) return [];
+  const span = dayOrdinal(to) - dayOrdinal(from);
+  let lo = Math.min(...points.map((point) => point.value));
+  let hi = Math.max(...points.map((point) => point.value));
+  if (!(hi > lo)) {
+    lo -= 1;
+    hi += 1;
+  } else {
+    const pad = (hi - lo) * 0.18;
+    lo -= pad;
+    hi += pad;
+  }
+  const innerW = Math.max(1, width - PLOT_PAD_X * 2);
+  const innerH = Math.max(1, height - PLOT_PAD_Y * 2);
+  return points.map((point) => {
+    const t = dayOrdinal(point.dateKey);
+    const x =
+      span === 0
+        ? width - PLOT_PAD_X
+        : PLOT_PAD_X + ((t - dayOrdinal(from)) / span) * innerW;
+    const y = PLOT_PAD_Y + (1 - (point.value - lo) / (hi - lo)) * innerH;
+    return { x, y };
+  });
+}
+
+function pointsOf(
+  rows: DayRow[],
+  pick: (row: DayRow) => number | null,
+): PlotPoint[] {
+  const points: PlotPoint[] = [];
+  for (const row of rows) {
+    const value = pick(row);
+    if (value == null) continue;
+    points.push({ dateKey: row.dateKey, value });
+  }
+  points.sort((a, b) => a.dateKey.localeCompare(b.dateKey));
+  return points;
+}
+
+function traceSummary(
+  label: string,
+  suffix: string,
+  points: PlotPoint[],
+  format: (value: number) => string,
+) {
+  if (points.length === 0) return `${label}, no readings yet`;
+  const last = points[points.length - 1];
+  const latest = `${format(last.value)} ${suffix} on ${shortDate(last.dateKey)}`;
+  if (points.length === 1) return `${label}, ${latest}`;
+  const first = points[0];
+  return `${label}, ${format(first.value)} ${suffix} on ${shortDate(first.dateKey)} to ${latest}`;
 }
 
 function near(saved: number | null | undefined, current: number) {
@@ -136,6 +224,14 @@ export function LogDaily() {
   const recent = data
     ? mergeRecent(data.weightEntries, data.allMacros, todayKey)
     : [];
+  const from = recent.at(-1)?.dateKey ?? todayKey;
+  const to = recent[0]?.dateKey ?? todayKey;
+  const ready = data !== undefined;
+  const weightPoints = pointsOf(recent, (row) =>
+    row.weightLbs == null ? null : toDisplay(row.weightLbs, unit),
+  );
+  const proteinPoints = pointsOf(recent, (row) => row.proteinG);
+  const caloriePoints = pointsOf(recent, (row) => row.calories);
 
   const save = async () => {
     setError(null);
@@ -158,7 +254,7 @@ export function LogDaily() {
           {formatDayHeading(todayKey)}
         </h2>
 
-        <div className="divide-y divide-hairline border-y border-hairline">
+        <div className="grid w-full min-w-0 grid-cols-[max-content_minmax(0,1fr)_auto] items-center gap-x-3">
           <DayField
             key={unit}
             label="Weight"
@@ -169,6 +265,17 @@ export function LogDaily() {
             inputRef={weightRef}
             onChange={(next) => setWeightLbs(toCanonical(next, unit))}
             onEnter={() => proteinRef.current?.focus()}
+            plot={
+              <DayTrace
+                label="Weight"
+                suffix={unit}
+                points={weightPoints}
+                from={from}
+                to={to}
+                ready={ready}
+                format={formatMeasure}
+              />
+            }
           />
           <DayField
             label="Protein"
@@ -178,6 +285,17 @@ export function LogDaily() {
             inputRef={proteinRef}
             onChange={setProtein}
             onEnter={() => caloriesRef.current?.focus()}
+            plot={
+              <DayTrace
+                label="Protein"
+                suffix="g"
+                points={proteinPoints}
+                from={from}
+                to={to}
+                ready={ready}
+                format={formatAmount}
+              />
+            }
           />
           <DayField
             label="Calories"
@@ -186,8 +304,34 @@ export function LogDaily() {
             disabled={!hydrated}
             inputRef={caloriesRef}
             onChange={setCalories}
+            plot={
+              <DayTrace
+                label="Calories"
+                suffix="kcal"
+                points={caloriePoints}
+                from={from}
+                to={to}
+                ready={ready}
+                format={formatAmount}
+              />
+            }
           />
+          {ready && from !== to ? (
+            <div className="col-start-2 flex justify-between px-2 pt-1 text-[11px] font-medium text-muted">
+              <span className="tnum">{shortDate(from)}</span>
+              <span className="tnum">{shortDate(to)}</span>
+            </div>
+          ) : null}
         </div>
+
+        <p className="mt-3">
+          <Link
+            to="/library/daily-protein"
+            className="text-[13px] font-medium text-muted transition-colors duration-150 ease-out-expo hover:text-ink"
+          >
+            Protein target
+          </Link>
+        </p>
 
         <button
           type="button"
@@ -233,6 +377,7 @@ function DayField({
   inputRef,
   onChange,
   onEnter,
+  plot,
 }: {
   label: string;
   value: number;
@@ -242,6 +387,7 @@ function DayField({
   inputRef: RefObject<HTMLInputElement>;
   onChange: (value: number) => void;
   onEnter?: () => void;
+  plot?: ReactNode;
 }) {
   const inputId = useId();
   const [editing, setEditing] = useState(false);
@@ -267,14 +413,15 @@ function DayField({
     <label
       htmlFor={inputId}
       className={[
-        "group flex min-h-14 items-center gap-4 transition-colors duration-150 ease-out-expo focus-within:bg-wash",
+        "group col-span-3 grid min-h-14 w-full min-w-0 grid-cols-subgrid items-center rounded-md transition-colors duration-150 ease-out-expo focus-within:bg-wash",
         disabled ? "cursor-default" : "cursor-text",
       ].join(" ")}
     >
-      <span className="text-[15px] text-muted transition-colors duration-150 ease-out-expo group-focus-within:text-ink">
+      <span className="whitespace-nowrap text-[13px] font-medium text-muted transition-colors duration-150 ease-out-expo group-focus-within:text-ink">
         {label}
       </span>
-      <span className="ml-auto inline-flex items-baseline">
+      {plot}
+      <span className="inline-flex items-baseline justify-end">
         <input
           ref={inputRef}
           id={inputId}
@@ -325,6 +472,97 @@ function DayField({
         </span>
       </span>
     </label>
+  );
+}
+
+/** One chalk lane. Drawn in pixels so the stroke stays 1.5px. */
+function DayTrace({
+  label,
+  suffix,
+  points,
+  from,
+  to,
+  ready,
+  format,
+}: {
+  label: string;
+  suffix: string;
+  points: PlotPoint[];
+  from: string;
+  to: string;
+  ready: boolean;
+  format: (value: number) => string;
+}) {
+  const hostRef = useRef<HTMLDivElement>(null);
+  const [width, setWidth] = useState(0);
+
+  useLayoutEffect(() => {
+    const el = hostRef.current;
+    if (!el) return;
+    const apply = () => setWidth(el.clientWidth);
+    apply();
+    const observer = new ResizeObserver(apply);
+    observer.observe(el);
+    return () => observer.disconnect();
+  }, []);
+
+  const coords = plotCoords(points, from, to, width, PLOT_H);
+  const line =
+    coords.length >= 2
+      ? coords
+          .map(
+            (point, index) =>
+              `${index === 0 ? "M" : "L"}${point.x.toFixed(1)} ${point.y.toFixed(1)}`,
+          )
+          .join(" ")
+      : null;
+
+  return (
+    <div
+      ref={hostRef}
+      className="h-10 w-full min-w-0 text-accent transition-colors duration-150 ease-out-expo group-focus-within:text-ink"
+      role="img"
+      aria-label={ready ? traceSummary(label, suffix, points, format) : `${label} trend`}
+    >
+      {width > 0 ? (
+        <svg
+          viewBox={`0 0 ${width} ${PLOT_H}`}
+          preserveAspectRatio="none"
+          className="block h-full w-full"
+          aria-hidden="true"
+        >
+          {ready && points.length === 0 ? (
+            <line
+              x1={PLOT_PAD_X}
+              y1={PLOT_H / 2}
+              x2={Math.max(PLOT_PAD_X, width - PLOT_PAD_X)}
+              y2={PLOT_H / 2}
+              stroke="var(--color-hairline)"
+              strokeWidth="1"
+            />
+          ) : null}
+          {line ? (
+            <path
+              d={line}
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="1.5"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+            />
+          ) : null}
+          {(coords.length > 6 ? coords.slice(-1) : coords).map((point) => (
+            <circle
+              key={`${point.x}-${point.y}`}
+              cx={point.x}
+              cy={point.y}
+              r="2.75"
+              fill="currentColor"
+            />
+          ))}
+        </svg>
+      ) : null}
+    </div>
   );
 }
 

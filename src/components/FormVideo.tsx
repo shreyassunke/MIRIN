@@ -2,11 +2,11 @@ import { useState, type SVGProps } from "react";
 import { useOnline } from "../hooks/useOnline";
 import {
   CREATORS,
-  embedUrl,
   formClipsFor,
   segmentLabel,
   type FormClip,
 } from "../lib/formVideos";
+import { YouTubeEmbed } from "./YouTubeEmbed";
 
 const panelId = (exerciseId: string) => `form-video-${exerciseId}`;
 
@@ -56,9 +56,10 @@ export function FormVideoButton({
 }
 
 /**
- * Nothing is requested from YouTube until the button opens this, and the
- * panel is the only place that can explain why playback is unavailable —
- * so it reports the offline case rather than the button disabling itself.
+ * Nothing is requested from YouTube until the button opens this. The still
+ * shows at once; the player itself starts on tap. The panel is the only
+ * place that can explain why playback is unavailable, so it reports the
+ * offline case rather than the button disabling itself.
  */
 export function FormVideoPanel({
   exerciseId,
@@ -89,15 +90,17 @@ export function FormVideoPanel({
             {/* YouTube requires embedded players to be at least 200x200; a 16:9
                 box falls under that on narrow phones, so the floor is explicit
                 and sits inside the border rather than sharing a box with it. */}
-            <div className="aspect-video min-h-[200px] w-full">
-              <iframe
+            <div
+              className={
+                clip.short
+                  ? "form-video-short"
+                  : "aspect-video min-h-[200px] w-full"
+              }
+            >
+              <YouTubeEmbed
                 key={`${clip.videoId}-${clip.start ?? 0}`}
-                className="h-full w-full"
-                src={embedUrl(clip)}
+                clip={clip}
                 title={`${CREATORS[clip.creator].name} — ${clip.label ?? "form walkthrough"}`}
-                loading="lazy"
-                allow="accelerometer; encrypted-media; gyroscope; picture-in-picture; web-share"
-                allowFullScreen
               />
             </div>
           </div>

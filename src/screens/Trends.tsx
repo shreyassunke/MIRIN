@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { Link } from "react-router-dom";
 import { useLiveQuery } from "dexie-react-hooks";
 import { db, type SetLog, type WorkoutSession } from "../db/db";
@@ -6,7 +6,6 @@ import { setVolume } from "../lib/workout";
 import { toDisplay, type Unit } from "../lib/units";
 import { useUnit } from "../lib/settings";
 import { Physique } from "../components/physique/Physique";
-import type { PhysiqueControl, PhysiqueGesture, Slot } from "../components/physique/gesture";
 import { QuotePlot, QuoteRanges } from "../components/QuotePlot";
 import {
   filterRange,
@@ -68,8 +67,6 @@ export function Trends() {
   const [picked, setPicked] = useState<RegionId | null>(null);
   const [range, setRange] = useState<QuoteRangeId>("ALL");
   const [scrub, setScrub] = useState<number | null>(null);
-  const gestureRef = useRef<PhysiqueGesture | null>(null) as Slot<PhysiqueGesture | null>;
-  const controlRef = useRef<PhysiqueControl | null>(null) as Slot<PhysiqueControl | null>;
   const data = useLiveQuery(async () => {
     const [sessions, logs, exercises] = await Promise.all([
       db.sessions.toArray(),
@@ -144,7 +141,6 @@ export function Trends() {
       </header>
 
       <div className="quote-readout">
-        <p className="quote-label">Per completed session</p>
         <p className="quote-value tnum">
           {shown == null ? "—" : formatVolume(shown)}
           {shown == null ? null : <span className="quote-unit">{unit}</span>}
@@ -166,72 +162,69 @@ export function Trends() {
         </p>
       </div>
 
-      <QuotePlot
-        points={points}
-        scrub={scrub}
-        onScrub={setScrub}
-        label={chartLabel}
-        figureRef={gestureRef}
-        controlRef={controlRef}
-        empty={
-          <p className="quote-plot-note">
-            {points.length === 1 ? (
-              "One session in this range."
-            ) : series.length > 0 ? (
-              "No sessions in this range."
-            ) : !hasAny ? (
-              <>
-                Nothing to chart yet. Progress appears after a completed session on{" "}
-                <Link to="/today" className="font-medium text-ink">
-                  Today
-                </Link>
-                .
-              </>
-            ) : picked ? (
-              `No ${title.toLowerCase()} volume yet.`
-            ) : (
-              "Not enough sessions yet. Log two to see a trend."
-            )}
-          </p>
-        }
-        overlay={
-          <div className="volume-figure">
-            <Physique
-              intensities={intensities}
-              selected={picked}
-              onSelect={setPicked}
-              gestureRef={gestureRef}
-              controlRef={controlRef}
-            />
-          </div>
-        }
-      />
+      <div className="volume-chart">
+        <QuotePlot
+          points={points}
+          scrub={scrub}
+          onScrub={setScrub}
+          label={chartLabel}
+          empty={
+            <p className="quote-plot-note">
+              {points.length === 1 ? (
+                "One session in this range."
+              ) : series.length > 0 ? (
+                "No sessions in this range."
+              ) : !hasAny ? (
+                <>
+                  Nothing to chart yet. Progress appears after a completed session on{" "}
+                  <Link to="/today" className="font-medium text-ink">
+                    Today
+                  </Link>
+                  .
+                </>
+              ) : picked ? (
+                `No ${title.toLowerCase()} volume yet.`
+              ) : (
+                "Not enough sessions yet. Log two to see a trend."
+              )}
+            </p>
+          }
+        />
+        <QuoteRanges
+          value={range}
+          onChange={(next) => {
+            setRange(next);
+            setScrub(null);
+          }}
+        />
+      </div>
 
-      <QuoteRanges
-        value={range}
-        onChange={(next) => {
-          setRange(next);
-          setScrub(null);
-        }}
-      />
-
-      {contributors.length > 0 ? (
-        <div className="quote-sessions">
-          <h3>Exercises</h3>
-          <ul>
-            {contributors.map((lift) => (
-              <li key={lift.id}>
-                <Link to={`/exercise/${lift.id}`} className="quote-session">
-                  <span className="quote-sets min-w-0 truncate">{lift.name}</span>
-                  <span className="tnum quote-when">
-                    {formatVolume(toDisplay(lift.volume, unit))} {unit}
-                  </span>
-                </Link>
-              </li>
-            ))}
-          </ul>
+      <div className="volume-region">
+        <div className="volume-figure" data-no-pager="">
+          <Physique
+            intensities={intensities}
+            selected={picked}
+            onSelect={setPicked}
+          />
         </div>
-      ) : null}
+        {contributors.length > 0 ? (
+          <div className="quote-sessions">
+            <h3>Exercises</h3>
+            <ul>
+              {contributors.map((lift) => (
+                <li key={lift.id}>
+                  <Link to={`/exercise/${lift.id}`} className="quote-session">
+                    <span className="quote-sets min-w-0 truncate">{lift.name}</span>
+                    <span className="tnum quote-when">
+                      {formatVolume(toDisplay(lift.volume, unit))} {unit}
+                    </span>
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          </div>
+        ) : null}
+      </div>
     </section>
   );
 }

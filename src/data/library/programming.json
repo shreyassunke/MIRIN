@@ -1,0 +1,323 @@
+[
+  {
+    "id": "weekly-sets",
+    "topicId": "programming",
+    "question": "How many sets per muscle in a week?",
+    "answer": "10+",
+    "points": [
+      {
+        "text": "Across 34 groups from 15 studies, each additional weekly set per muscle was associated with a larger gain in muscle size: effect size 0.023, about 0.37% more gain per set (p = 0.002).",
+        "source": "schoenfeld-2017-volume",
+        "verified": true
+      },
+      {
+        "text": "Inside each study, the higher-volume condition gained about 3.9% more muscle than the lower-volume condition (p = 0.03).",
+        "source": "schoenfeld-2017-volume",
+        "verified": true
+      },
+      {
+        "text": "Split into bins, the mean gains were 5.4% under 5 sets, 6.6% at 5 to 9, and 9.8% at 10 or more. That three-way comparison was only a trend (p = 0.074).",
+        "source": "schoenfeld-2017-volume",
+        "verified": true
+      }
+    ],
+    "sources": [
+      {
+        "id": "schoenfeld-2017-volume",
+        "authors": "B. J. Schoenfeld, D. Ogborn, J. W. Krieger",
+        "year": 2017,
+        "title": "Dose-response relationship between weekly resistance training volume and increases in muscle mass: A systematic review and meta-analysis",
+        "journal": "Journal of Sports Sciences",
+        "doi": "10.1080/02640414.2016.1210197",
+        "url": "https://doi.org/10.1080/02640414.2016.1210197"
+      }
+    ],
+    "clips": [
+      {
+        "videoId": "EbfdMaV7qqM",
+        "creator": "nippard",
+        "label": "Gains at every training level"
+      }
+    ],
+    "figure": {
+      "id": "dose-steps",
+      "caption": "Mean percent gain by weekly sets per muscle: under 5 was 5.4%, 5 to 9 was 6.6%, and 10 or more was 9.8%. The three-way test was a trend, p = 0.074."
+    },
+    "related": {
+      "route": "/split",
+      "routeLabel": "Split"
+    },
+    "connects": [
+      "proximity",
+      "frequency",
+      "energy-balance",
+      "sleep"
+    ]
+  },
+  {
+    "id": "proximity",
+    "topicId": "programming",
+    "question": "How close to failure should a set end?",
+    "answer": "1–2 left",
+    "points": [
+      {
+        "text": "Stopping at set failure beat stopping short by a trivial amount (effect size 0.19, p = 0.045). Stopping at momentary failure, the stricter definition, was not better than stopping short (effect size 0.12, p = 0.343).",
+        "source": "refalo-2023",
+        "verified": true
+      },
+      {
+        "text": "When proximity was estimated as reps in reserve, muscle growth rose as sets ended closer to failure. Strength did not. The reps in reserve were estimated from the papers, and the authors call the analysis exploratory.",
+        "source": "robinson-2024",
+        "verified": true
+      },
+      {
+        "text": "In 18 trained people over 8 weeks, quadriceps thickness rose about the same when one limb went to failure and the other stopped at 1 to 2 reps in reserve. Failure lost more bar speed.",
+        "source": "refalo-2024",
+        "verified": true
+      }
+    ],
+    "sources": [
+      {
+        "id": "refalo-2023",
+        "authors": "M. C. Refalo, E. R. Helms, E. T. Trexler, D. L. Hamilton, J. J. Fyfe",
+        "year": 2023,
+        "title": "Influence of resistance training proximity-to-failure on skeletal muscle hypertrophy: A systematic review with meta-analysis",
+        "journal": "Sports Medicine",
+        "doi": "10.1007/s40279-022-01784-y",
+        "url": "https://doi.org/10.1007/s40279-022-01784-y"
+      },
+      {
+        "id": "robinson-2024",
+        "authors": "Z. P. Robinson, J. C. Pelland, J. F. Remmert, M. C. Refalo, I. Jukic, J. Steele, M. C. Zourdos",
+        "year": 2024,
+        "title": "Exploring the dose-response relationship between estimated resistance training proximity to failure, strength gain, and muscle hypertrophy: A series of meta-regressions",
+        "journal": "Sports Medicine",
+        "doi": "10.1007/s40279-024-02069-2",
+        "url": "https://doi.org/10.1007/s40279-024-02069-2"
+      },
+      {
+        "id": "refalo-2024",
+        "authors": "M. C. Refalo, E. R. Helms, Z. P. Robinson, D. L. Hamilton, J. J. Fyfe",
+        "year": 2024,
+        "title": "Similar muscle hypertrophy following eight weeks of resistance training to momentary muscular failure or with repetitions-in-reserve in resistance-trained individuals",
+        "journal": "Journal of Sports Sciences",
+        "doi": "10.1080/02640414.2024.2321021",
+        "url": "https://doi.org/10.1080/02640414.2024.2321021"
+      }
+    ],
+    "connects": [
+      "weekly-sets",
+      "progression",
+      "rest-intervals"
+    ]
+  },
+  {
+    "id": "load",
+    "topicId": "programming",
+    "question": "Do heavy reps build more muscle?",
+    "answer": "Not more muscle",
+    "points": [
+      {
+        "text": "When every set went to momentary failure, low loads (60% of 1RM or less) and high loads (above 60%) grew muscle by about the same amount. Twenty-one studies, at least 6 weeks each.",
+        "source": "schoenfeld-2017-load",
+        "verified": true
+      },
+      {
+        "text": "1RM strength rose more with the high loads. Isometric strength did not differ.",
+        "source": "schoenfeld-2017-load",
+        "verified": true
+      }
+    ],
+    "sources": [
+      {
+        "id": "schoenfeld-2017-load",
+        "authors": "B. J. Schoenfeld, J. Grgic, D. Ogborn, J. W. Krieger",
+        "year": 2017,
+        "title": "Strength and hypertrophy adaptations between low- vs. high-load resistance training: A systematic review and meta-analysis",
+        "journal": "Journal of Strength and Conditioning Research",
+        "doi": "10.1519/JSC.0000000000002200",
+        "url": "https://doi.org/10.1519/JSC.0000000000002200"
+      }
+    ],
+    "connects": [
+      "proximity",
+      "progression"
+    ]
+  },
+  {
+    "id": "frequency",
+    "topicId": "programming",
+    "question": "How often should a muscle be trained?",
+    "answer": "Volume first",
+    "points": [
+      {
+        "text": "When weekly volume is the same, training a muscle more often does not meaningfully change hypertrophy. For a given number of sets, frequency is a preference.",
+        "source": "schoenfeld-2019-frequency",
+        "verified": true
+      },
+      {
+        "text": "An earlier review of volume-equated studies found twice a week beat once a week, and could not say whether three times beat twice.",
+        "source": "schoenfeld-2016-frequency",
+        "verified": true
+      },
+      {
+        "text": "When volume was not held equal, higher frequency had an edge, and the gap between 1 day and 3 or more was modest. More days are useful when they let you do more sets.",
+        "source": "schoenfeld-2019-frequency",
+        "verified": true
+      }
+    ],
+    "sources": [
+      {
+        "id": "schoenfeld-2019-frequency",
+        "authors": "B. J. Schoenfeld, J. Grgic, J. Krieger",
+        "year": 2019,
+        "title": "How many times per week should a muscle be trained to maximize muscle hypertrophy? A systematic review and meta-analysis of studies examining the effects of resistance training frequency",
+        "journal": "Journal of Sports Sciences",
+        "doi": "10.1080/02640414.2018.1555906",
+        "url": "https://doi.org/10.1080/02640414.2018.1555906"
+      },
+      {
+        "id": "schoenfeld-2016-frequency",
+        "authors": "B. J. Schoenfeld, D. Ogborn, J. W. Krieger",
+        "year": 2016,
+        "title": "Effects of resistance training frequency on measures of muscle hypertrophy: A systematic review and meta-analysis",
+        "journal": "Sports Medicine",
+        "doi": "10.1007/s40279-016-0543-8",
+        "url": "https://doi.org/10.1007/s40279-016-0543-8"
+      }
+    ],
+    "connects": [
+      "weekly-sets",
+      "rest-intervals"
+    ]
+  },
+  {
+    "id": "rest-intervals",
+    "topicId": "programming",
+    "question": "How long to rest between sets?",
+    "answer": "3 min beat 1",
+    "points": [
+      {
+        "text": "Twenty-one trained men trained 8 weeks, 3 days a week, 3 sets of 8 to 12 on seven exercises. One group rested 1 minute. The other rested 3. Everything else was the same.",
+        "source": "schoenfeld-2016-rest",
+        "verified": true
+      },
+      {
+        "text": "The 3-minute group gained more squat and bench 1RM, and more anterior-thigh thickness. Triceps thickness favored 3 minutes as a trend (p = 0.06). Upper-body endurance rose in both groups, with no difference between them.",
+        "source": "schoenfeld-2016-rest",
+        "verified": true
+      }
+    ],
+    "sources": [
+      {
+        "id": "schoenfeld-2016-rest",
+        "authors": "B. J. Schoenfeld, Z. K. Pope, F. M. Benik, J. W. Krieger, et al.",
+        "year": 2016,
+        "title": "Longer interset rest periods enhance muscle strength and hypertrophy in resistance-trained men",
+        "journal": "Journal of Strength and Conditioning Research",
+        "doi": "10.1519/JSC.0000000000001272",
+        "url": "https://doi.org/10.1519/JSC.0000000000001272"
+      }
+    ],
+    "clips": [
+      {
+        "videoId": "NR94rNsArv0",
+        "creator": "nippard",
+        "label": "Rest between sets"
+      }
+    ],
+    "connects": [
+      "proximity",
+      "weekly-sets"
+    ]
+  },
+  {
+    "id": "warmup",
+    "topicId": "programming",
+    "question": "What should a warm-up be?",
+    "answer": "Dynamic",
+    "aside": "Warm-up sets are logged and left out of the blueprint's set count. Only working sets are compared with 10 a week.",
+    "points": [
+      {
+        "text": "Across 32 studies, a warm-up improved performance in 79% of the criteria the authors scored. Stretching on its own was not counted as a warm-up. There was little evidence that warming up made performance worse. Few of the studies were randomized trials.",
+        "source": "fradkin-2010",
+        "verified": true
+      },
+      {
+        "text": "In 31 randomized trials of upper-body warm-ups, high-load dynamic warm-ups improved power and strength. A short static stretch did not change power. Passive heating or cooling mostly did not help.",
+        "source": "mccrary-2015",
+        "verified": true
+      },
+      {
+        "text": "The same review found no trials of an upper-body warm-up and injury. It cannot say that a warm-up prevents injury.",
+        "source": "mccrary-2015",
+        "verified": true
+      }
+    ],
+    "sources": [
+      {
+        "id": "fradkin-2010",
+        "authors": "A. J. Fradkin, T. R. Zazryn, J. M. Smoliga",
+        "year": 2010,
+        "title": "Effects of warming-up on physical performance: a systematic review with meta-analysis",
+        "journal": "Journal of Strength and Conditioning Research",
+        "doi": "10.1519/JSC.0b013e3181c643a0",
+        "url": "https://doi.org/10.1519/JSC.0b013e3181c643a0"
+      },
+      {
+        "id": "mccrary-2015",
+        "authors": "J. M. McCrary, B. J. Ackermann, M. Halaki",
+        "year": 2015,
+        "title": "A systematic review of the effects of upper body warm-up on performance and injury",
+        "journal": "British Journal of Sports Medicine",
+        "doi": "10.1136/bjsports-2014-094228",
+        "url": "https://doi.org/10.1136/bjsports-2014-094228"
+      }
+    ],
+    "connects": [
+      "proximity",
+      "rest-intervals"
+    ]
+  },
+  {
+    "id": "progression",
+    "topicId": "programming",
+    "question": "Add weight or add reps?",
+    "answer": "Either",
+    "points": [
+      {
+        "text": "Forty-three trained people did lower-body work twice a week for 8 weeks. One group added load and kept the reps. The other added reps and kept the load.",
+        "source": "plotkin-2022",
+        "verified": true
+      },
+      {
+        "text": "Muscle thickness was similar for most sites. Rectus femoris modestly favored adding reps (2.8 mm, 90% interval −0.5 to 5.8). Squat strength slightly favored adding load (2.0 kg, 90% interval −2.4 to 7.8), a difference the authors call questionable in practice.",
+        "source": "plotkin-2022",
+        "verified": true
+      }
+    ],
+    "sources": [
+      {
+        "id": "plotkin-2022",
+        "authors": "D. Plotkin, M. Coleman, D. Van Every, J. Maldonado, D. Oberlin, M. Israetel, J. Feather, A. Alto, A. D. Vigotsky, B. J. Schoenfeld",
+        "year": 2022,
+        "title": "Progressive overload without progressing load? The effects of load or repetition progression on muscular adaptations",
+        "journal": "PeerJ",
+        "doi": "10.7717/peerj.14142",
+        "url": "https://doi.org/10.7717/peerj.14142"
+      }
+    ],
+    "clips": [
+      {
+        "videoId": "lu_BObG6dj8",
+        "creator": "nippard",
+        "label": "Build muscle, in five levels"
+      }
+    ],
+    "connects": [
+      "load",
+      "proximity",
+      "targets"
+    ]
+  }
+]

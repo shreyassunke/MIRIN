@@ -93,6 +93,34 @@ export const setVolume = (log: SetLog) => {
   return parts.reduce((sum, part) => sum + part.weight * part.reps * limbs, 0);
 };
 
+const ONE_SIDE_NAME = /one[- ]arm|one side/i;
+
+/**
+ * Unilateral load is logged per side. A substitute whose name already says
+ * "one-arm" does not need the note again.
+ */
+export function setNeedsSideNote(log: SetLog): boolean {
+  return log.laterality === "unilateral" && !ONE_SIDE_NAME.test(log.variationLabel ?? "");
+}
+
+export interface SessionGroup {
+  /** Substitute name, once. Null on the programmed station. */
+  label: string | null;
+  sets: SetLog[];
+}
+
+/** Consecutive sets that share a substitute. The name is not part of each pair. */
+export function sessionGroups(sets: SetLog[]): SessionGroup[] {
+  const groups: SessionGroup[] = [];
+  for (const set of sets) {
+    const label = set.variationLabel?.trim() || null;
+    const last = groups[groups.length - 1];
+    if (last && last.label === label) last.sets.push(set);
+    else groups.push({ label, sets: [set] });
+  }
+  return groups;
+}
+
 /**
  * A set as one ledger entry: "135×8" plain, "135×8 → 105×6" once dropped.
  * `display` converts canonical lbs to the reader's unit.
@@ -102,11 +130,7 @@ export const formatSet = (log: SetLog, display: (lb: number) => number) => {
     .map((s) => `${formatWeight(display(s.weight))}×${s.reps}`)
     .join(" → ");
   const labeled = log.isWarmup ? `W ${body}` : body;
-  const oneSideNamed = /one[- ]arm|one side/i.test(log.variationLabel ?? "");
-  const withSide =
-    log.laterality === "unilateral" && !oneSideNamed
-      ? `${labeled} per side`
-      : labeled;
+  const withSide = setNeedsSideNote(log) ? `${labeled} per side` : labeled;
   return log.variationLabel ? `${log.variationLabel} ${withSide}` : withSide;
 };
 

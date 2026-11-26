@@ -6,6 +6,7 @@ import {
   type CSSProperties,
   type PointerEvent as ReactPointerEvent,
 } from "react";
+import { haptic } from "../lib/native";
 
 interface UseDragReorderOptions {
   enabled?: boolean;
@@ -237,13 +238,7 @@ export function useDragReorder({
       paintDrag(live, group);
       setDragIndex(index);
 
-      if (navigator.vibrate) {
-        try {
-          navigator.vibrate(8);
-        } catch {
-          /* ignore */
-        }
-      }
+      void haptic("tick");
     },
     [enabled, group, startTouchMoveBlock],
   );

@@ -1,0 +1,452 @@
+[
+  {
+    "id": "chest",
+    "topicId": "anatomy",
+    "question": "How is the chest built?",
+    "answer": "Two heads",
+    "points": [
+      {
+        "text": "Pectoralis major has two heads, clavicular and sternocostal, named for where they start. The sternocostal head is described as 2 to 7 segments. Both heads flex, adduct, and medially rotate the arm. The clavicular head flexes an arm that is already extended. The sternocostal head extends an arm that is already flexed.",
+        "source": "pec-statpearls",
+        "verified": true
+      },
+      {
+        "text": "The outline is a reduced mesh from BodyParts3D. It is a drawing, not a measurement. The drawing splits a lower abdominal outline that the chapter above folds into the sternocostal head.",
+        "source": "bodyparts3d-2009",
+        "verified": true
+      }
+    ],
+    "sources": [
+      {
+        "id": "pec-statpearls",
+        "authors": "F. Solari, B. Burns",
+        "year": 2023,
+        "title": "Anatomy, Thorax, Pectoralis Major",
+        "journal": "StatPearls, NCBI Bookshelf",
+        "url": "https://www.ncbi.nlm.nih.gov/books/NBK525991/"
+      },
+      {
+        "id": "bodyparts3d-2009",
+        "authors": "N. Mitsuhashi et al.",
+        "year": 2009,
+        "title": "BodyParts3D: 3D structure database for anatomical concepts",
+        "journal": "Nucleic Acids Research",
+        "doi": "10.1093/nar/gkn613",
+        "url": "https://doi.org/10.1093/nar/gkn613"
+      }
+    ],
+    "anatomy": {
+      "svgs": [
+        "pectoralis_major.svg"
+      ],
+      "caption": "Pectoralis major outline, traced from BodyParts3D. Not a measurement."
+    },
+    "clips": [
+      {
+        "videoId": "Opctf0dkpVw",
+        "creator": "athleanx",
+        "label": "Chest fiber direction, with a marker"
+      }
+    ],
+    "related": {
+      "muscleGroups": [
+        "Chest"
+      ],
+      "exerciseIds": [
+        "barbell-bench-press",
+        "incline-barbell-press",
+        "cable-fly"
+      ]
+    },
+    "connects": [
+      "shoulders",
+      "weekly-sets"
+    ]
+  },
+  {
+    "id": "shoulders",
+    "topicId": "anatomy",
+    "question": "How is the shoulder built?",
+    "answer": "Three parts",
+    "points": [
+      {
+        "text": "The deltoid has three parts: anterior (clavicular), lateral (acromial), and posterior (spinal). They start on the lateral third of the clavicle, the acromion, and the scapular spine, and they meet on the deltoid tuberosity.",
+        "source": "delt-statpearls",
+        "verified": true
+      },
+      {
+        "text": "All three parts together help abduct the arm past 15°. The chapter says the deltoid cannot start abduction, because it pulls along the humerus at the beginning. The lateral part helps lift the arm from 15° to 100°. The anterior part flexes the arm with pectoralis major. The posterior part extends it with latissimus dorsi.",
+        "source": "delt-statpearls",
+        "verified": true
+      },
+      {
+        "text": "The outline is a reduced mesh from BodyParts3D. It is a drawing, not a measurement.",
+        "source": "bodyparts3d-2009",
+        "verified": true
+      }
+    ],
+    "sources": [
+      {
+        "id": "delt-statpearls",
+        "authors": "A. Elzanie, M. A. Varacallo",
+        "year": 2024,
+        "title": "Anatomy, Shoulder and Upper Limb, Deltoid Muscle",
+        "journal": "StatPearls, NCBI Bookshelf",
+        "url": "https://www.ncbi.nlm.nih.gov/books/NBK537056/"
+      },
+      {
+        "id": "bodyparts3d-2009",
+        "authors": "N. Mitsuhashi et al.",
+        "year": 2009,
+        "title": "BodyParts3D: 3D structure database for anatomical concepts",
+        "journal": "Nucleic Acids Research",
+        "doi": "10.1093/nar/gkn613",
+        "url": "https://doi.org/10.1093/nar/gkn613"
+      }
+    ],
+    "anatomy": {
+      "svgs": [
+        "deltoid.svg"
+      ],
+      "caption": "Deltoid outline, traced from BodyParts3D. Not a measurement."
+    },
+    "clips": [
+      {
+        "videoId": "LRVFXFpIHDE",
+        "creator": "athleanx",
+        "label": "Front, side, and rear deltoid"
+      }
+    ],
+    "related": {
+      "muscleGroups": [
+        "Shoulders"
+      ],
+      "exerciseIds": [
+        "lateral-raise",
+        "overhead-press"
+      ]
+    },
+    "connects": [
+      "chest",
+      "weekly-sets"
+    ]
+  },
+  {
+    "id": "back",
+    "topicId": "anatomy",
+    "question": "What does the lat do?",
+    "answer": "Adduct, extend",
+    "points": [
+      {
+        "text": "Latissimus dorsi, with teres major and pectoralis major, adducts and medially rotates the humerus. With teres major it extends the humerus. Extension and adduction are strongest when the arm starts partly flexed or abducted.",
+        "source": "lat-statpearls",
+        "verified": true
+      },
+      {
+        "text": "When the hands are fixed overhead, the lat pulls the trunk up and forward, as in a chin-up. It is also active in a deep breath and in a cough or sneeze. How much it moves the spine is still mixed.",
+        "source": "lat-statpearls",
+        "verified": true
+      },
+      {
+        "text": "The outline is a reduced mesh from BodyParts3D. It is a drawing, not a measurement.",
+        "source": "bodyparts3d-2009",
+        "verified": true
+      }
+    ],
+    "sources": [
+      {
+        "id": "lat-statpearls",
+        "authors": "S. H. Jeno, M. Varacallo",
+        "year": 2023,
+        "title": "Anatomy, Back, Latissimus Dorsi",
+        "journal": "StatPearls, NCBI Bookshelf",
+        "url": "https://www.ncbi.nlm.nih.gov/books/NBK448120/"
+      },
+      {
+        "id": "bodyparts3d-2009",
+        "authors": "N. Mitsuhashi et al.",
+        "year": 2009,
+        "title": "BodyParts3D: 3D structure database for anatomical concepts",
+        "journal": "Nucleic Acids Research",
+        "doi": "10.1093/nar/gkn613",
+        "url": "https://doi.org/10.1093/nar/gkn613"
+      }
+    ],
+    "anatomy": {
+      "svgs": [
+        "latissimus_dorsi.svg"
+      ],
+      "caption": "Latissimus dorsi outline, traced from BodyParts3D. Not a measurement."
+    },
+    "clips": [
+      {
+        "videoId": "OXvQe9payHw",
+        "creator": "athleanx",
+        "label": "Back muscles, with markers"
+      }
+    ],
+    "related": {
+      "muscleGroups": [
+        "Back",
+        "Traps",
+        "Lower Back"
+      ],
+      "exerciseIds": [
+        "lat-pulldown",
+        "barbell-row",
+        "pullups"
+      ]
+    },
+    "connects": [
+      "arms",
+      "weekly-sets"
+    ]
+  },
+  {
+    "id": "arms",
+    "topicId": "anatomy",
+    "question": "What do the arms do?",
+    "answer": "Supinate, extend",
+    "points": [
+      {
+        "text": "Biceps brachii has two heads. It is a strong supinator of the forearm and a weak elbow flexor. Brachialis is the main elbow flexor. The long head may act as a passive stabilizer of the shoulder. That role is disputed.",
+        "source": "biceps-statpearls",
+        "verified": true
+      },
+      {
+        "text": "Triceps brachii has three heads: long, from the infraglenoid tubercle, and lateral and medial, from the humerus. They join into one tendon. The job is extending the elbow. It also steadies the elbow during fine hand work.",
+        "source": "triceps-statpearls",
+        "verified": true
+      },
+      {
+        "text": "The outlines are reduced meshes from BodyParts3D. They are drawings, not measurements.",
+        "source": "bodyparts3d-2009",
+        "verified": true
+      }
+    ],
+    "sources": [
+      {
+        "id": "biceps-statpearls",
+        "authors": "M. S. Tiwana, M. Charlick, M. A. Varacallo",
+        "year": 2023,
+        "title": "Anatomy, Shoulder and Upper Limb, Biceps Muscle",
+        "journal": "StatPearls, NCBI Bookshelf",
+        "url": "https://www.ncbi.nlm.nih.gov/books/NBK519538/"
+      },
+      {
+        "id": "triceps-statpearls",
+        "authors": "M. S. Tiwana, M. A. Sinkler, B. Bordoni",
+        "year": 2023,
+        "title": "Anatomy, Shoulder and Upper Limb, Triceps Muscle",
+        "journal": "StatPearls, NCBI Bookshelf",
+        "url": "https://www.ncbi.nlm.nih.gov/books/NBK536996/"
+      },
+      {
+        "id": "bodyparts3d-2009",
+        "authors": "N. Mitsuhashi et al.",
+        "year": 2009,
+        "title": "BodyParts3D: 3D structure database for anatomical concepts",
+        "journal": "Nucleic Acids Research",
+        "doi": "10.1093/nar/gkn613",
+        "url": "https://doi.org/10.1093/nar/gkn613"
+      }
+    ],
+    "anatomy": {
+      "svgs": [
+        "biceps_brachii.svg",
+        "triceps_brachii.svg"
+      ],
+      "caption": "Biceps and triceps outlines, traced from BodyParts3D. Not a measurement."
+    },
+    "clips": [
+      {
+        "videoId": "gozU3CUIizs",
+        "creator": "athleanx",
+        "label": "Biceps workout, from the anatomy"
+      },
+      {
+        "videoId": "8Nkfuhxsl-0",
+        "creator": "athleanx",
+        "label": "Triceps workout"
+      }
+    ],
+    "related": {
+      "muscleGroups": [
+        "Biceps",
+        "Triceps",
+        "Forearms"
+      ],
+      "exerciseIds": [
+        "barbell-curl",
+        "tricep-pushdown",
+        "skull-crusher"
+      ]
+    },
+    "connects": [
+      "back",
+      "weekly-sets"
+    ]
+  },
+  {
+    "id": "legs",
+    "topicId": "anatomy",
+    "question": "What do the thighs do?",
+    "answer": "Hip and knee",
+    "points": [
+      {
+        "text": "Quadriceps femoris extends the knee. Rectus femoris also crosses the hip: it starts on the anterior inferior iliac spine and the rim of the acetabulum. The same chapter describes five bellies, including the tensor of vastus intermedius, not only the four classic names.",
+        "source": "quads-statpearls",
+        "verified": true
+      },
+      {
+        "text": "The hamstrings are biceps femoris, semitendinosus, and semimembranosus. Except for the short head of biceps femoris, they cross both the hip and the knee, so they extend the hip and flex the knee. The short head starts on the femur and only crosses the knee.",
+        "source": "hamstrings-statpearls",
+        "verified": true
+      },
+      {
+        "text": "The outlines are reduced meshes from BodyParts3D. They are drawings, not measurements.",
+        "source": "bodyparts3d-2009",
+        "verified": true
+      }
+    ],
+    "sources": [
+      {
+        "id": "quads-statpearls",
+        "authors": "B. Bordoni, M. A. Varacallo",
+        "year": 2023,
+        "title": "Anatomy, Bony Pelvis and Lower Limb, Thigh Quadriceps Muscle",
+        "journal": "StatPearls, NCBI Bookshelf",
+        "url": "https://www.ncbi.nlm.nih.gov/books/NBK513334/"
+      },
+      {
+        "id": "hamstrings-statpearls",
+        "authors": "Y. Hu, A. Raja",
+        "year": 2026,
+        "title": "Anatomy, Bony Pelvis and Lower Limb, Hamstring Muscle",
+        "journal": "StatPearls, NCBI Bookshelf",
+        "url": "https://www.ncbi.nlm.nih.gov/books/NBK546688/"
+      },
+      {
+        "id": "bodyparts3d-2009",
+        "authors": "N. Mitsuhashi et al.",
+        "year": 2009,
+        "title": "BodyParts3D: 3D structure database for anatomical concepts",
+        "journal": "Nucleic Acids Research",
+        "doi": "10.1093/nar/gkn613",
+        "url": "https://doi.org/10.1093/nar/gkn613"
+      }
+    ],
+    "anatomy": {
+      "svgs": [
+        "quadriceps.svg",
+        "hamstrings.svg"
+      ],
+      "caption": "Quadriceps and hamstring outlines, traced from BodyParts3D. Not a measurement."
+    },
+    "clips": [
+      {
+        "videoId": "RjexvOAsVtI",
+        "creator": "athleanx",
+        "label": "Quads, hamstrings, and the squat"
+      }
+    ],
+    "related": {
+      "muscleGroups": [
+        "Quads",
+        "Hamstrings",
+        "Glutes",
+        "Calves",
+        "Adductors",
+        "Abductors"
+      ],
+      "exerciseIds": [
+        "squat",
+        "leg-press"
+      ]
+    },
+    "connects": [
+      "core",
+      "weekly-sets"
+    ]
+  },
+  {
+    "id": "core",
+    "topicId": "anatomy",
+    "question": "What do the abs do?",
+    "answer": "Flex the trunk",
+    "points": [
+      {
+        "text": "Rectus abdominis runs from the pubic symphysis and crest up to the fifth through seventh costal cartilages. It is a strong flexor of the spine. Tendinous intersections divide each belly. The chapter counts three intersections and four segments.",
+        "source": "abs-statpearls",
+        "verified": true
+      },
+      {
+        "text": "The wall also has three flat muscles: external oblique, internal oblique, and transversus abdominis. Their fibers cross. They flex and rotate the trunk, and they brace the wall.",
+        "source": "wall-statpearls",
+        "verified": true
+      },
+      {
+        "text": "Contracting the abdominal muscles together raises pressure in the abdomen. The same action can steady the trunk while lifting.",
+        "source": "abs-statpearls",
+        "verified": true
+      },
+      {
+        "text": "The outline is a reduced mesh from BodyParts3D. It is a drawing, not a measurement.",
+        "source": "bodyparts3d-2009",
+        "verified": true
+      }
+    ],
+    "sources": [
+      {
+        "id": "abs-statpearls",
+        "authors": "W. Flynn, P. Vickerton",
+        "year": 2023,
+        "title": "Anatomy, Abdomen and Pelvis: Abdominal Wall",
+        "journal": "StatPearls, NCBI Bookshelf",
+        "url": "https://www.ncbi.nlm.nih.gov/books/NBK551649/"
+      },
+      {
+        "id": "wall-statpearls",
+        "authors": "M. A. Varacallo, S. Scharbach, M. A. Al-Dhahir",
+        "year": 2023,
+        "title": "Anatomy, Anterolateral Abdominal Wall Muscles",
+        "journal": "StatPearls, NCBI Bookshelf",
+        "url": "https://www.ncbi.nlm.nih.gov/books/NBK470334/"
+      },
+      {
+        "id": "bodyparts3d-2009",
+        "authors": "N. Mitsuhashi et al.",
+        "year": 2009,
+        "title": "BodyParts3D: 3D structure database for anatomical concepts",
+        "journal": "Nucleic Acids Research",
+        "doi": "10.1093/nar/gkn613",
+        "url": "https://doi.org/10.1093/nar/gkn613"
+      }
+    ],
+    "anatomy": {
+      "svgs": [
+        "rectus_abdominis.svg"
+      ],
+      "caption": "Rectus abdominis outline, traced from BodyParts3D. Not a measurement."
+    },
+    "clips": [
+      {
+        "videoId": "qk97w6ZmV90",
+        "creator": "athleanx",
+        "label": "Abs workout"
+      }
+    ],
+    "related": {
+      "muscleGroups": [
+        "Abs"
+      ],
+      "exerciseIds": [
+        "ab-roller"
+      ]
+    },
+    "connects": [
+      "legs",
+      "weekly-sets"
+    ]
+  }
+]

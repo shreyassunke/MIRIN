@@ -6,6 +6,7 @@ import { ExerciseQuote } from "../components/ExerciseQuote";
 import { FormVideoButton, FormVideoPanel } from "../components/FormVideo";
 import { HeaderBack, PageHeader } from "../components/PageHeader";
 import { formClipsFor } from "../lib/formVideos";
+import { entryForMuscleGroup } from "../features/library/data";
 
 export function ExerciseDetail() {
   const { id } = useParams<{ id: string }>();
@@ -38,11 +39,24 @@ export function ExerciseDetail() {
     );
   }
 
+  const anatomy = entryForMuscleGroup(exercise.muscleGroup);
+
   return (
     <div>
       <PageHeader
         title={exercise.name}
-        subtitle={exercise.muscleGroup}
+        subtitle={
+          anatomy ? (
+            <Link
+              to={`/library/${anatomy.id}`}
+              className="underline decoration-current/40 underline-offset-4 hover:text-ink"
+            >
+              {exercise.muscleGroup}
+            </Link>
+          ) : (
+            exercise.muscleGroup
+          )
+        }
         back={<HeaderBack to="/today" label="Today" />}
         pill={
           formClipsFor(exercise.id).length > 0 ? (

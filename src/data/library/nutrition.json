@@ -1,0 +1,168 @@
+[
+  {
+    "id": "daily-protein",
+    "topicId": "nutrition",
+    "question": "How much protein in a day?",
+    "answer": "1.6 g/kg",
+    "points": [
+      {
+        "text": "In 49 studies and 1,863 people, extra protein during resistance training added about 0.30 kg of fat-free mass (95% interval 0.09 to 0.52) and about 2.49 kg to the 1RM (0.64 to 4.33).",
+        "source": "morton-2018",
+        "verified": true
+      },
+      {
+        "text": "A two-segment fit put the plateau at 1.62 g/kg/day, 95% interval 1.03 to 2.20. The fit itself was not significant (p = 0.079). The authors still conclude that more than about 1.6 g/kg/day does not add further fat-free mass.",
+        "source": "morton-2018",
+        "verified": true
+      },
+      {
+        "text": "The supplement did more for trained lifters (0.75 kg, p = 0.03) and less as age rose (−0.01 kg per year, p = 0.002). Training, not the extra protein, accounted for more of the change.",
+        "source": "morton-2018",
+        "verified": true
+      }
+    ],
+    "sources": [
+      {
+        "id": "morton-2018",
+        "authors": "R. W. Morton, K. T. Murphy, S. R. McKellar, B. J. Schoenfeld, M. Henselmans, E. Helms, A. A. Aragon, M. C. Devries, L. Banfield, J. W. Krieger, S. M. Phillips",
+        "year": 2018,
+        "title": "A systematic review, meta-analysis and meta-regression of the effect of protein supplementation on resistance training-induced gains in muscle mass and strength in healthy adults",
+        "journal": "British Journal of Sports Medicine",
+        "doi": "10.1136/bjsports-2017-097608",
+        "url": "https://doi.org/10.1136/bjsports-2017-097608"
+      }
+    ],
+    "figure": {
+      "id": "protein-break",
+      "caption": "Fat-free mass gains flattened at 1.62 g of protein per kg per day. The 95% interval of that break is 1.03 to 2.20. The two-segment fit was p = 0.079."
+    },
+    "clips": [
+      {
+        "videoId": "lu_BObG6dj8",
+        "creator": "nippard",
+        "label": "Protein, with the rest of the basics"
+      }
+    ],
+    "related": {
+      "route": "/log",
+      "routeLabel": "Log"
+    },
+    "connects": [
+      "protein-meal",
+      "energy-balance",
+      "sleep"
+    ]
+  },
+  {
+    "id": "energy-balance",
+    "topicId": "nutrition",
+    "question": "How fast should body weight change?",
+    "answer": "0.25–1% /wk",
+    "points": [
+      {
+        "text": "For a gaining phase, a review for natural bodybuilders suggests eating about 10 to 20% above maintenance, aiming at 0.25 to 0.5% of body weight per week for novices and intermediates. Advanced lifters are told to go slower.",
+        "source": "iraki-2019",
+        "verified": true
+      },
+      {
+        "text": "For contest preparation, the recommendation is a loss of about 0.5 to 1% of body weight per week, to keep more muscle. Protein in that phase is given per kg of lean mass, 2.3 to 3.1 g, not per kg of total weight.",
+        "source": "helms-2014",
+        "verified": true
+      }
+    ],
+    "sources": [
+      {
+        "id": "iraki-2019",
+        "authors": "J. Iraki, P. Fitschen, S. Espinar, E. Helms",
+        "year": 2019,
+        "title": "Nutrition recommendations for bodybuilders in the off-season: A narrative review",
+        "journal": "Sports",
+        "doi": "10.3390/sports7070154",
+        "url": "https://doi.org/10.3390/sports7070154"
+      },
+      {
+        "id": "helms-2014",
+        "authors": "E. R. Helms, A. A. Aragon, P. J. Fitschen",
+        "year": 2014,
+        "title": "Evidence-based recommendations for natural bodybuilding contest preparation: nutrition and supplementation",
+        "journal": "Journal of the International Society of Sports Nutrition",
+        "doi": "10.1186/1550-2783-11-20",
+        "url": "https://doi.org/10.1186/1550-2783-11-20"
+      }
+    ],
+    "connects": [
+      "daily-protein",
+      "sleep",
+      "weekly-sets"
+    ]
+  },
+  {
+    "id": "protein-meal",
+    "topicId": "nutrition",
+    "question": "How much protein in one meal?",
+    "answer": "0.4 g/kg",
+    "points": [
+      {
+        "text": "Doses above 20 g of fast protein do oxidize more amino acids. That is not the fate of all of the extra protein. Some of it is still used to build tissue.",
+        "source": "schoenfeld-2018-meal",
+        "verified": true
+      },
+      {
+        "text": "To reach 1.6 g/kg/day, the practical split is 0.4 g/kg at each of at least four meals. Spreading 2.2 g/kg/day over the same four meals is 0.55 g/kg a meal.",
+        "source": "schoenfeld-2018-meal",
+        "verified": true
+      }
+    ],
+    "sources": [
+      {
+        "id": "schoenfeld-2018-meal",
+        "authors": "B. J. Schoenfeld, A. A. Aragon",
+        "year": 2018,
+        "title": "How much protein can the body use in a single meal for muscle-building? Implications for daily protein distribution",
+        "journal": "Journal of the International Society of Sports Nutrition",
+        "doi": "10.1186/s12970-018-0215-1",
+        "url": "https://doi.org/10.1186/s12970-018-0215-1"
+      }
+    ],
+    "connects": [
+      "daily-protein"
+    ]
+  },
+  {
+    "id": "creatine",
+    "topicId": "nutrition",
+    "question": "How much creatine?",
+    "answer": "3–5 g",
+    "points": [
+      {
+        "text": "The ISSN position stand calls creatine monohydrate the most effective nutritional supplement for raising high-intensity exercise capacity and lean mass during training.",
+        "source": "kreider-2017",
+        "verified": true
+      },
+      {
+        "text": "The fastest way to fill muscle stores is about 5 g of creatine monohydrate, or about 0.3 g/kg, four times a day for 5 to 7 days. After that, 3 to 5 g a day holds the stores. Larger athletes may need 5 to 10 g a day to hold them. Taking 3 g a day for 28 days fills stores more slowly.",
+        "source": "kreider-2017",
+        "verified": true
+      },
+      {
+        "text": "The side effect reported consistently is weight gain. Short and long studies, from 0.3 to 0.8 g/kg/day and up to 5 years, have not shown a health risk in healthy people.",
+        "source": "kreider-2017",
+        "verified": true
+      }
+    ],
+    "sources": [
+      {
+        "id": "kreider-2017",
+        "authors": "R. B. Kreider et al.",
+        "year": 2017,
+        "title": "International Society of Sports Nutrition position stand: safety and efficacy of creatine supplementation in exercise, sport, and medicine",
+        "journal": "Journal of the International Society of Sports Nutrition",
+        "doi": "10.1186/s12970-017-0173-z",
+        "url": "https://doi.org/10.1186/s12970-017-0173-z"
+      }
+    ],
+    "connects": [
+      "daily-protein"
+    ]
+  }
+]

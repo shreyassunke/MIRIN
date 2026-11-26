@@ -578,7 +578,7 @@ export function PhysiqueCanvas({
     const onOutside = (e: PointerEvent) => {
       if (host.clientWidth < 2 || selectedRef.current === null) return;
       if (stage && e.target instanceof Node && stage.contains(e.target)) return;
-      // The chart under the figure is the reading of the selection, not a dismiss.
+      // The chart beside the figure is the reading of the selection, not a dismiss.
       const target = e.target;
       if (
         target instanceof Element &&

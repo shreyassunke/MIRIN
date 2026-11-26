@@ -7,7 +7,6 @@ import {
   gymMachineFor,
   isGymMachineId,
   resolveInputMethod,
-  stationsForExercise,
 } from "../lib/library";
 import {
   lateralityCaption,
@@ -27,15 +26,14 @@ import {
   type Unit,
 } from "../lib/units";
 import {
-  choiceForDraft,
   currentVariationId,
+  movementsFor,
   variationById,
   variationTitle,
   variationsFor,
   type VariationChoice,
 } from "../lib/variations";
 import { FigureSpectrumContext } from "./FigureSpectrum";
-import { MachineStationPicker } from "./MachineStationPicker";
 import { Stepper } from "./Stepper";
 import { VariationSheet, VariationWell } from "./VariationSheet";
 import {
@@ -60,7 +58,9 @@ interface TodayExerciseStageProps {
   onManual: (value: number) => void;
   onBar: (bar: number, plates: number[]) => void;
   onAttachment: (id: CableAttachmentId) => void;
-  onVariation: (choice: VariationChoice) => void;
+  /** Implement row. `movementId` is the dropdown's movement, when the lift has one. */
+  onVariation: (choice: VariationChoice, movementId: string | null) => void;
+  /** Movement dropdown. The choice sticks across implements. */
   onStation: (id: string) => void;
   /** Log control, beside the weight and reps. */
   headerAction?: ReactNode;
@@ -131,7 +131,6 @@ export function TodayExerciseStage({
   dayTemplateId = null,
 }: TodayExerciseStageProps) {
   const anchorRef = useRef<HTMLDivElement>(null);
-  const trayRef = useRef<HTMLDivElement>(null);
   const [open, setOpen] = useState(false);
   const choice = variationById(exercise, draft.variationId);
   const equipment = choice?.equipment ?? equipmentForExercise(exercise);
@@ -139,7 +138,6 @@ export function TodayExerciseStage({
   const mode = modes.some((item) => item.id === draft.mode)
     ? draft.mode
     : resolveInputMethod(equipment, draft.mode);
-  const stationChoices = stationsForExercise(exercise);
   const pickedStation =
     draft.station && isGymMachineId(draft.station) ? draft.station : null;
   const station = gymMachineFor({
@@ -155,18 +153,20 @@ export function TodayExerciseStage({
       ? station
       : null;
   const cable = equipment === "cable" && !machine;
-  const options = variationsFor(exercise);
+  const movements = movementsFor(exercise, pickedStation);
+  const selectedMovement =
+    pickedStation && movements.some((item) => item.id === pickedStation)
+      ? pickedStation
+      : movements.length === 1
+        ? movements[0]!.id
+        : null;
+  const options = variationsFor(exercise, selectedMovement);
   const currentId = currentVariationId(exercise, draft);
-  const wellLabel = choiceForDraft(exercise, draft).label;
+  const wellLabel = exerciseStageTitle(exercise, draft);
 
   useEffect(() => {
     if (!live) setOpen(false);
   }, [live]);
-
-  useEffect(() => {
-    if (!open || equipment !== "machine") return;
-    trayRef.current?.scrollIntoView({ block: "nearest" });
-  }, [open, equipment]);
 
   const toggleList = () => {
     if (live) setOpen((value) => !value);
@@ -327,33 +327,18 @@ export function TodayExerciseStage({
         <VariationSheet
           id={listId}
           anchorRef={anchorRef}
-          label={`Change ${exercise.name}`}
+          label={`Change ${exerciseStageTitle(exercise, draft)}`}
           options={options}
           currentId={currentId}
+          movements={movements}
+          movementId={selectedMovement}
+          onMovement={onStation}
           onClose={() => setOpen(false)}
           onPick={(next) => {
-            onVariation(next);
-            if (next.equipment === "machine" && stationChoices.length > 0) return;
+            onVariation(next, selectedMovement);
             setOpen(false);
           }}
-        >
-          {equipment === "machine" && stationChoices.length > 0 ? (
-            <div
-              ref={trayRef}
-              className="px-1.5 pt-1 pb-1"
-              onKeyDown={(event) => event.stopPropagation()}
-            >
-              <MachineStationPicker
-                stations={stationChoices}
-                value={pickedStation}
-                onChange={(id) => {
-                  onStation(id);
-                  setOpen(false);
-                }}
-              />
-            </div>
-          ) : null}
-        </VariationSheet>
+        />
       )}
     </div>
     </FigureSpectrumContext.Provider>

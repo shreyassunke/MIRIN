@@ -86,8 +86,9 @@ export interface WorkoutSession {
    */
   variations?: Record<string, string>;
   /**
-   * Selectorized station for today's machine substitute, keyed by exercise id.
-   * Honored only while the variation is a machine.
+   * Movement chosen today, keyed by programmed exercise id. A station id
+   * such as "shoulder-press". Read for every implement, not only machines.
+   * Absent means the movement named by the exercise.
    */
   stations?: Record<string, string>;
 }

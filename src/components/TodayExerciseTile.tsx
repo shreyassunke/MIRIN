@@ -8,8 +8,8 @@ interface TodayExercisePageProps {
   title?: string;
   /** Recent direction, sitting on the name. Hidden while the title is being edited. */
   trend?: ReactNode;
-  /** Opens the title editor: correct the name, or swap to another exercise. */
-  onReplace?: () => void;
+  /** Opens history and form for this lift. */
+  onOpen?: () => void;
   /** Title editor, shown in place of the title while active. */
   replacing?: ReactNode;
 }
@@ -20,7 +20,7 @@ export function TodayExercisePage({
   children,
   title,
   trend,
-  onReplace,
+  onOpen,
   replacing,
 }: TodayExercisePageProps) {
   const name = title ?? exercise.name;
@@ -56,8 +56,8 @@ export function TodayExercisePage({
               type="button"
               data-no-pager=""
               className="inline-flex h-11 max-w-full min-w-0 items-center truncate text-lg font-semibold tracking-tight [-webkit-tap-highlight-color:transparent]"
-              aria-label={`Edit ${name}`}
-              onClick={onReplace}
+              aria-label={`${name}, history and form`}
+              onClick={onOpen}
             >
               {name}
             </button>

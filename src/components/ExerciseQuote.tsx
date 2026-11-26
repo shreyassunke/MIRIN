@@ -1,8 +1,9 @@
-import { useEffect, useId, useMemo, useState, type ReactNode } from "react";
+import { Fragment, useEffect, useId, useMemo, useRef, useState, type ReactNode } from "react";
 import { useLiveQuery } from "dexie-react-hooks";
-import type { LoadBreakdown, SetLog } from "../db/db";
+import type { LoadBreakdown, SetDrop, SetLog } from "../db/db";
 import { useUnit } from "../lib/settings";
 import { toDisplay, type Unit } from "../lib/units";
+import { haptic } from "../lib/native";
 import {
   filterRange,
   formatPercent,
@@ -14,7 +15,13 @@ import {
   type QuoteRangeId,
 } from "../lib/quoteSeries";
 import { QuotePlot, QuoteRanges } from "./QuotePlot";
-import { bestWorkingEstimate, exerciseHistory, formatSet, formatWeight } from "../lib/workout";
+import {
+  bestWorkingEstimate,
+  exerciseHistory,
+  formatWeight,
+  sessionGroups,
+  setNeedsSideNote,
+} from "../lib/workout";
 
 function sessionDate(iso: string) {
   return formatQuoteDate(iso);
@@ -32,13 +39,14 @@ function breakdownText(breakdown: LoadBreakdown, unit: Unit): string | null {
   return `${bar}${plates} per side`;
 }
 
-function sessionBreakdown(sets: SetLog[], unit: Unit): string | null {
+function sessionPlates(sets: SetLog[], unit: Unit): { setId: string; text: string } | null {
   const withPlates = sets.filter(
     (set) => !set.isWarmup && set.loadBreakdown?.platesPerSide?.length,
   );
   if (withPlates.length === 0) return null;
   const top = withPlates.reduce((best, set) => (set.weight > best.weight ? set : best));
-  return breakdownText(top.loadBreakdown!, unit);
+  const text = breakdownText(top.loadBreakdown!, unit);
+  return text ? { setId: top.id, text } : null;
 }
 
 /** Five rows are one reading. The rest open in place so the list cannot bury the page. */
@@ -74,6 +82,23 @@ export function ExerciseQuote({
   const [unit] = useUnit();
   const [range, setRange] = useState<QuoteRangeId>("ALL");
   const [scrub, setScrub] = useState<number | null>(null);
+  const scrubAt = useRef<number | null>(null);
+
+  const clearScrub = () => {
+    scrubAt.current = null;
+    setScrub(null);
+  };
+
+  const onScrub = (index: number | null) => {
+    setScrub(index);
+    if (index == null) {
+      scrubAt.current = null;
+      return;
+    }
+    if (scrubAt.current === index) return;
+    scrubAt.current = index;
+    void haptic("tick");
+  };
 
   const history = useLiveQuery(
     () => exerciseHistory(exerciseId),
@@ -81,6 +106,7 @@ export function ExerciseQuote({
   );
 
   useEffect(() => {
+    scrubAt.current = null;
     setScrub(null);
   }, [exerciseId]);
 
@@ -170,7 +196,10 @@ export function ExerciseQuote({
 
       <div className="quote-readout">
         <p className="quote-label">Estimated 1RM</p>
-        <p className="quote-value tnum">
+        <p
+          className={scrub != null ? "quote-value tnum quote-value-lift" : "quote-value tnum"}
+          key={scrub ?? "rest"}
+        >
           {shown == null ? "—" : formatWeight(shown)}
           {shown == null ? null : <span className="quote-unit">{unit}</span>}
         </p>
@@ -194,7 +223,7 @@ export function ExerciseQuote({
       <QuotePlot
         points={points}
         scrub={scrub}
-        onScrub={setScrub}
+        onScrub={onScrub}
         label={chartLabel}
         empty={
           <p className="quote-plot-note">
@@ -213,7 +242,7 @@ export function ExerciseQuote({
         value={range}
         onChange={(next) => {
           setRange(next);
-          setScrub(null);
+          clearScrub();
         }}
       />
 
@@ -289,20 +318,64 @@ function QuoteSession({
   sets: SetLog[];
   unit: Unit;
 }) {
-  const plates = sessionBreakdown(sets, unit);
+  const groups = sessionGroups(sets);
+  const plates = sessionPlates(sets, unit);
   return (
     <li className="quote-session">
-      <span className="min-w-0">
-        <span className="tnum quote-sets">
-          {sets
-            .map((set) => formatSet(set, (lb) => toDisplay(lb, unit)))
-            .join(" · ")}
-        </span>
-        {plates ? <span className="tnum quote-plates">{plates}</span> : null}
-      </span>
-      <span className="tnum quote-when">{sessionDate(session.date)}</span>
+      <div className="quote-read">
+        {groups.map((group) => {
+          const ownsPlates = plates != null && group.sets.some((set) => set.id === plates.setId);
+          const sideOnEverySet = group.sets.length > 0 && group.sets.every(setNeedsSideNote);
+          return (
+            <div className="quote-group" key={group.sets[0]?.id ?? group.label ?? "sets"}>
+              <p className="quote-pairs">
+                {group.sets.map((set, index) => (
+                  <Fragment key={set.id}>
+                    {index > 0 ? <span className="quote-dot">·</span> : null}
+                    <span className={set.isWarmup ? "quote-set is-warmup" : "quote-set"}>
+                      {set.isWarmup ? <span className="quote-warm">W</span> : null}
+                      <SetPairs set={set} unit={unit} />
+                      {!sideOnEverySet && setNeedsSideNote(set) ? (
+                        <span className="quote-side">per side</span>
+                      ) : null}
+                    </span>
+                  </Fragment>
+                ))}
+                {sideOnEverySet ? <span className="quote-side">per side</span> : null}
+              </p>
+              {group.label || ownsPlates ? (
+                <p className="quote-plates">
+                  {group.label ? <span>{group.label}</span> : null}
+                  {ownsPlates && plates ? (
+                    <span className="tnum quote-plate-run">{plates.text}</span>
+                  ) : null}
+                </p>
+              ) : null}
+            </div>
+          );
+        })}
+      </div>
+      <time className="tnum quote-when" dateTime={session.date}>
+        {sessionDate(session.date)}
+      </time>
     </li>
   );
+}
+
+function SetPairs({ set, unit }: { set: SetLog; unit: Unit }) {
+  const parts: Array<SetLog | SetDrop> = [set, ...(set.drops ?? [])];
+  return parts.map((part, index) => (
+    <Fragment key={index}>
+      {index > 0 ? (
+        <span className="quote-arrow">→</span>
+      ) : null}
+      <span className="quote-pair">
+        <span className="tnum">{formatWeight(toDisplay(part.weight, unit))}</span>
+        <span className="quote-times">×</span>
+        <span className="tnum">{part.reps}</span>
+      </span>
+    </Fragment>
+  ));
 }
 
 function EarlierChevron({ open }: { open: boolean }) {

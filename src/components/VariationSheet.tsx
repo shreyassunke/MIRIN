@@ -4,13 +4,11 @@ import {
   useLayoutEffect,
   useRef,
   useState,
-  Fragment,
   type KeyboardEvent,
-  type ReactNode,
   type RefObject,
 } from "react";
 import { createPortal } from "react-dom";
-import type { VariationChoice } from "../lib/variations";
+import type { MovementOption, VariationChoice } from "../lib/variations";
 import type { VariationHit } from "./weight/ModelHit";
 
 interface VariationSheetProps {
@@ -19,9 +17,13 @@ interface VariationSheetProps {
   label: string;
   options: VariationChoice[];
   currentId: string | null;
+  /** Named movements. Hidden when the lift has none. */
+  movements?: MovementOption[];
+  /** Selected movement. Empty when the lifter still has to choose. */
+  movementId?: string | null;
+  onMovement?: (id: string) => void;
   onPick: (choice: VariationChoice) => void;
   onClose: () => void;
-  children?: ReactNode;
 }
 
 const VIEW_PAD = 8;
@@ -51,9 +53,11 @@ export function VariationSheet({
   label,
   options,
   currentId,
+  movements = [],
+  movementId = null,
+  onMovement,
   onPick,
   onClose,
-  children,
 }: VariationSheetProps) {
   const sheetRef = useRef<HTMLDivElement>(null);
   const itemRefs = useRef<(HTMLButtonElement | null)[]>([]);
@@ -168,12 +172,8 @@ export function VariationSheet({
   return createPortal(
     <div
       ref={sheetRef}
-      id={id}
-      role="listbox"
-      aria-label={label}
       data-no-pager=""
       data-no-drag=""
-      onKeyDown={onKeyDown}
       style={{
         top: box.top,
         left: box.left,
@@ -183,11 +183,42 @@ export function VariationSheet({
       }}
       className="variation-menu overflow-menu fixed z-50 flex flex-col overflow-y-auto rounded-xl p-1.5 shadow-glass glass"
     >
+      {movements.length > 0 ? (
+        <div
+          className="px-1.5 pt-1 pb-1.5"
+          onKeyDown={(event) => event.stopPropagation()}
+        >
+          <label className="block">
+            <span className="sr-only">Movement</span>
+            <select
+              aria-label="Movement"
+              value={movementId ?? ""}
+              onChange={(event) => {
+                const next = event.target.value;
+                if (next) onMovement?.(next);
+              }}
+              className="variation-movement h-11 w-full rounded-md bg-wash-strong px-3 text-[15px] font-medium text-ink"
+            >
+              {movementId == null ? (
+                <option value="" disabled>
+                  Movement
+                </option>
+              ) : null}
+              {movements.map((movement) => (
+                <option key={movement.id} value={movement.id}>
+                  {movement.label}
+                </option>
+              ))}
+            </select>
+          </label>
+        </div>
+      ) : null}
+      <div id={id} role="listbox" aria-label={label} onKeyDown={onKeyDown}>
       {options.map((option, index) => {
         const selected = option.id === currentId;
         return (
-          <Fragment key={option.id}>
           <button
+            key={option.id}
             ref={(el) => {
               itemRefs.current[index] = el;
             }}
@@ -212,10 +243,9 @@ export function VariationSheet({
               <span className="h-5 w-5 shrink-0" aria-hidden="true" />
             )}
           </button>
-          {option.id === "machine" ? children : null}
-          </Fragment>
         );
       })}
+      </div>
     </div>,
     document.body,
   );

@@ -225,7 +225,7 @@ export async function setSessionVariation(
   });
 }
 
-/** Remember which station today's machine substitute is using. */
+/** Remember today's movement. Read for every implement, not only machines. */
 export async function setSessionStation(
   sessionId: string,
   exerciseId: string,

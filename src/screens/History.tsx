@@ -275,13 +275,21 @@ export function History() {
               <p className="self-center text-[15px] text-muted">No targets yet.</p>
             ) : null}
             {!addingGoal && !pendingExercise ? (
-              <button
-                type="button"
-                className="shrink-0 self-center px-2 text-[13px] font-medium text-muted transition-colors duration-150 ease-out-expo hover:text-ink"
-                onClick={() => setAddingGoal(true)}
-              >
-                Add target
-              </button>
+              <>
+                <button
+                  type="button"
+                  className="shrink-0 self-center px-2 text-[13px] font-medium text-muted transition-colors duration-150 ease-out-expo hover:text-ink"
+                  onClick={() => setAddingGoal(true)}
+                >
+                  Add target
+                </button>
+                <Link
+                  to="/library/targets"
+                  className="shrink-0 self-center px-2 text-[13px] font-medium text-muted transition-colors duration-150 ease-out-expo hover:text-ink"
+                >
+                  Setting a target
+                </Link>
+              </>
             ) : null}
           </div>
         )}

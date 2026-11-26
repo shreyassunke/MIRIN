@@ -3,6 +3,7 @@ import {
   convertLoadForVariation,
   currentVariationId,
   draftPatchForVariation,
+  movementsFor,
   nativeVariation,
   variationTitle,
   variationsFor,
@@ -22,14 +23,62 @@ describe("variationsFor", () => {
   it("falls back to implements for everything else", () => {
     const labels = variationsFor(curl).map((choice) => choice.label);
     expect(labels).toEqual([
-      "Machine",
-      "Cable",
-      "One-arm cable",
-      "Dumbbell",
-      "Dumbbell, one side",
-      "Barbell",
-      "Bodyweight",
+      "Machine Curl",
+      "Cable Curl",
+      "One-arm Cable Curl",
+      "Dumbbell Curl",
+      "One-arm Dumbbell Curl",
+      "Barbell Curl",
+      "Bodyweight Curl",
     ]);
+  });
+
+  it("lists only shoulder-press versions for a shoulder press", () => {
+    const press = {
+      id: "leverage-shoulder-press",
+      name: "Leverage Shoulder Press",
+      equipment: "machine",
+    };
+    expect(movementsFor(press).map((movement) => movement.label)).toEqual([
+      "Shoulder press",
+    ]);
+    const ids = variationsFor(press).map((choice) => choice.id);
+    expect(ids).toEqual([
+      "machine",
+      "cable",
+      "cable-unilateral",
+      "dumbbell",
+      "dumbbell-unilateral",
+      "barbell",
+    ]);
+    expect(ids).not.toContain("bodyweight");
+  });
+
+  it("offers both shoulder movements for an unnamed shoulders lift, one at a time", () => {
+    const raise = {
+      id: "dumbbell-raise",
+      name: "Dumbbell Raise",
+      equipment: "dumbbell",
+      muscleGroup: "Shoulders",
+    };
+    expect(movementsFor(raise).map((movement) => movement.label)).toEqual([
+      "Shoulder press",
+      "Lateral raise",
+    ]);
+    expect(variationsFor(raise, "shoulder-press").map((choice) => choice.id)).toEqual([
+      "machine",
+      "cable",
+      "cable-unilateral",
+      "dumbbell",
+      "dumbbell-unilateral",
+      "barbell",
+    ]);
+    expect(variationsFor(raise, "lateral-raise").map((choice) => choice.id)).not.toContain(
+      "barbell",
+    );
+    expect(variationsFor(raise, "lateral-raise").map((choice) => choice.id)).not.toContain(
+      "bodyweight",
+    );
   });
 });
 
@@ -73,6 +122,30 @@ describe("draftPatchForVariation", () => {
     });
     expect(patch.variationId).toBeNull();
     expect(patch.manualWeight).toBe(50);
+  });
+
+  it("stores an id when the same implement is now a different movement", () => {
+    const raise = {
+      id: "dumbbell-raise",
+      name: "Dumbbell Raise",
+      equipment: "dumbbell",
+      muscleGroup: "Shoulders",
+    };
+    const dumbbell = variationsFor(raise, "shoulder-press").find(
+      (choice) => choice.id === "dumbbell",
+    )!;
+    const patch = draftPatchForVariation({
+      exercise: raise,
+      from: nativeVariation(raise),
+      to: dumbbell,
+      total: 20,
+      heldLoadLb: 20,
+      barWeight: 45,
+      unit: "lb",
+      station: "shoulder-press",
+    });
+    expect(patch.variationId).toBe("dumbbell");
+    expect(dumbbell.label).toBe("Dumbbell Shoulder Press");
   });
 });
 
@@ -148,6 +221,51 @@ describe("currentVariationId", () => {
         station: null,
       }),
     ).toBe("Pull-up");
+    const raise = {
+      id: "dumbbell-raise",
+      name: "Dumbbell Raise",
+      equipment: "dumbbell",
+      muscleGroup: "Shoulders",
+    };
+    expect(
+      variationTitle(raise, {
+        variationId: "dumbbell",
+        mode: "dumbbell",
+        laterality: "bilateral",
+        station: "shoulder-press",
+      }),
+    ).toBe("Dumbbell Shoulder Press");
+    expect(
+      variationTitle(raise, {
+        variationId: "machine",
+        mode: "manual",
+        laterality: "bilateral",
+        station: "shoulder-press",
+      }),
+    ).toBe("Shoulder Press");
+    expect(
+      variationTitle(
+        {
+          id: "leverage-shoulder-press",
+          name: "Leverage Shoulder Press",
+          equipment: "machine",
+        },
+        {
+          variationId: "dumbbell",
+          mode: "dumbbell",
+          laterality: "bilateral",
+          station: "shoulder-press",
+        },
+      ),
+    ).toBe("Dumbbell Shoulder Press");
+    expect(
+      variationTitle(raise, {
+        variationId: null,
+        mode: "dumbbell",
+        laterality: "bilateral",
+        station: null,
+      }),
+    ).toBe("Dumbbell Raise");
   });
 
   it("checks a one-arm pulldown against its own row", () => {

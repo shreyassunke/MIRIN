@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { Link } from "react-router-dom";
 import { useLiveQuery } from "dexie-react-hooks";
 import { db, type DayTemplate, type Exercise, type Split } from "../db/db";
 import {
@@ -680,6 +681,12 @@ function SplitDetail({
       ) : null}
 
       <RotationEditor split={split} days={days} exercises={exercises} />
+
+      <p className="mt-6">
+        <Link to="/library/weekly-sets" className={quietBtn}>
+          Sets per week
+        </Link>
+      </p>
 
       {!creating && (
         <div className="mt-8 flex flex-wrap gap-x-5 gap-y-2">

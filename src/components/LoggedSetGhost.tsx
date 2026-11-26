@@ -54,10 +54,12 @@ function flyFromPill(node: HTMLElement) {
 interface LoggedSetsProps {
   sets: SetLog[];
   unit: Unit;
+  /** Set ids that beat the lift's prior best estimate. */
+  records?: ReadonlySet<string>;
 }
 
 /** The sets logged on this exercise, as one line. Newest sits at the end. */
-export function LoggedSets({ sets, unit }: LoggedSetsProps) {
+export function LoggedSets({ sets, unit, records }: LoggedSetsProps) {
   const listRef = useRef<HTMLUListElement | null>(null);
   const printRef = useRef<HTMLLIElement | null>(null);
   const seen = useRef<Set<string> | null>(null);
@@ -126,6 +128,8 @@ export function LoggedSets({ sets, unit }: LoggedSetsProps) {
               set={set}
               unit={unit}
               editing={editing === set.id}
+              record={records?.has(set.id) ?? false}
+              printing={printed === sig}
               tokenRef={printed === sig ? printRef : undefined}
               onEdit={() => setEditing(set.id)}
             />
@@ -213,12 +217,16 @@ function LedgerToken({
   set,
   unit,
   editing,
+  record,
+  printing,
   tokenRef,
   onEdit,
 }: {
   set: SetLog;
   unit: Unit;
   editing: boolean;
+  record: boolean;
+  printing: boolean;
   tokenRef?: MutableRefObject<HTMLLIElement | null>;
   onEdit: () => void;
 }) {
@@ -238,7 +246,7 @@ function LedgerToken({
     pairText(set.weight, set.reps, unit),
     ...drops.map((drop) => pairText(drop.weight, drop.reps, unit)),
   ].join(", then ");
-  const label = `${name}, ${detail}`;
+  const label = record ? `${name}, ${detail}. New best estimate` : `${name}, ${detail}`;
 
   const paint = (px: number) => {
     shift.current = px;
@@ -318,7 +326,13 @@ function LedgerToken({
   return (
     <li
       ref={setNode}
-      className={set.isWarmup ? "ledger-item is-warmup" : "ledger-item"}
+      className={[
+        "ledger-item",
+        set.isWarmup ? "is-warmup" : "",
+        record && printing ? "is-printing" : "",
+      ]
+        .filter(Boolean)
+        .join(" ")}
     >
       {editing ? (
         <div className="ledger-edit" role="group" aria-label={label}>
@@ -377,6 +391,9 @@ function LedgerToken({
           ))}
         </button>
       )}
+      {record ? (
+        <span className="ledger-record" aria-hidden="true" />
+      ) : null}
     </li>
   );
 }

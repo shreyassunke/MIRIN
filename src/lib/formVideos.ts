@@ -19,6 +19,8 @@ export interface FormClip {
   /** Second offsets. Omit both to play the whole video. */
   start?: number;
   end?: number;
+  /** A vertical Short. The still is 9:16 instead of letterboxed 16:9. */
+  short?: boolean;
 }
 
 export interface Creator {
@@ -49,19 +51,29 @@ export const formClipsFor = (exerciseId: string): FormClip[] =>
   byExercise[exerciseId] ?? [];
 
 /**
- * Privacy-enhanced host so nothing is stored until the user actually plays.
+ * Playback URL. The privacy host stays on a consent screen in this app and
+ * never paints the player. The standard embed host does, once the iframe
+ * sends a Referer — that is an attribute on the iframe, not a query param.
+ * Called only after the person hits play.
  * `playsinline` keeps iOS from taking over the screen mid-workout.
  */
-export const embedUrl = (clip: FormClip): string => {
+export const embedUrl = (
+  clip: FormClip,
+  options?: { autoplay?: boolean },
+): string => {
   const params = new URLSearchParams({
     rel: "0",
     playsinline: "1",
-    modestbranding: "1",
   });
+  if (options?.autoplay) params.set("autoplay", "1");
   if (clip.start !== undefined) params.set("start", String(clip.start));
   if (clip.end !== undefined) params.set("end", String(clip.end));
-  return `https://www.youtube-nocookie.com/embed/${clip.videoId}?${params}`;
+  return `https://www.youtube.com/embed/${clip.videoId}?${params}`;
 };
+
+/** Still frame. Served as an image, so the slot can show before the player boots. */
+export const posterUrl = (videoId: string): string =>
+  `https://i.ytimg.com/vi/${videoId}/hqdefault.jpg`;
 
 const mmss = (seconds: number) => {
   const m = Math.floor(seconds / 60);

@@ -8,6 +8,8 @@ import {
   type ReactNode,
 } from "react";
 
+import { haptic } from "../lib/native";
+
 const STEP_PX = 36;
 const NUDGE_SECONDS = 15;
 
@@ -23,15 +25,6 @@ const RestContext = createContext<RestClock | null>(null);
 
 export function useRestClock() {
   return useContext(RestContext);
-}
-
-function tickHaptic() {
-  if (typeof navigator === "undefined" || typeof navigator.vibrate !== "function") return;
-  try {
-    navigator.vibrate(12);
-  } catch {
-    /* The document may not be allowed to vibrate. */
-  }
 }
 
 /**
@@ -91,7 +84,7 @@ export function RestClockProvider({
     }
     if (!active || remaining !== 0 || endedRef.current) return;
     endedRef.current = true;
-    tickHaptic();
+    void haptic("notice");
     onDismissRef.current();
   }, [active, remaining, runId]);
 

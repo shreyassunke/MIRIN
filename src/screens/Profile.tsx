@@ -4,7 +4,7 @@ import { openExternal } from "../lib/native";
 import { Avatar } from "../components/Avatar";
 import { AvatarEditor } from "../components/AvatarEditor";
 import { chipClass } from "../components/chip";
-import { MODE_GLYPHS, NavGlyph } from "../components/NavGlyph";
+import { BOOK_GLYPH, MODE_GLYPHS, NavGlyph } from "../components/NavGlyph";
 import { useAuth } from "../auth/AuthProvider";
 import {
   APPEARANCE_MODES,
@@ -26,13 +26,22 @@ export function Profile() {
       <PageHeader
         title="Profile"
         pill={
-          <Link
-            to="/profile/account"
-            className="header-pill-icon"
-            aria-label="Account"
-          >
-            <GearIcon />
-          </Link>
+          <>
+            <Link
+              to="/library"
+              className="header-pill-icon"
+              aria-label="MIRIN"
+            >
+              <NavGlyph glyph={BOOK_GLYPH} active={false} className="nav-glyph-sm" />
+            </Link>
+            <Link
+              to="/profile/account"
+              className="header-pill-icon"
+              aria-label="Account"
+            >
+              <GearIcon />
+            </Link>
+          </>
         }
       />
       <TrendsPane />
@@ -193,7 +202,7 @@ export function ProfileAccount() {
       <section className="mt-12">
         <h2 className="text-[13px] font-medium text-muted">About</h2>
         <p className="mt-1.5 max-w-[65ch] text-[13px] leading-relaxed text-muted">
-          Form videos play through the embedded YouTube player and stay the
+          Form videos and the clips in the library play through the embedded YouTube player and stay the
           property of their creators. By watching them here you agree to the{" "}
           <button
             type="button"

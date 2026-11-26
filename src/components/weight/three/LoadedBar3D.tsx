@@ -116,7 +116,7 @@ export function LoadedBar3D({
           ? "weight-stage weight-stage-bar loaded-bar w-full cursor-pointer"
           : "weight-stage weight-stage-bar pointer-events-none w-full"
       }
-      style={{ touchAction: "pan-y" }}
+      style={{ touchAction: "none" }}
       aria-hidden={interactive ? undefined : true}
       role={hit ? "button" : interactive ? "group" : undefined}
       aria-haspopup={hit ? "listbox" : undefined}

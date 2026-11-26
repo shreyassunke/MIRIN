@@ -10,6 +10,7 @@ import {
   type ReactNode,
 } from "react";
 import { usePagerGesture } from "../hooks/usePagerGesture";
+import { haptic } from "../lib/native";
 import { tintedMetalUrl } from "./weight/three/metalType";
 import { RestReadout, useRestClock } from "./RestTimer";
 
@@ -37,18 +38,6 @@ function prefersReducedMotion() {
     typeof window !== "undefined" &&
     window.matchMedia("(prefers-reduced-motion: reduce)").matches
   );
-}
-
-/** Short tick on the press. Unsupported browsers and iOS Safari no-op. */
-function clickHaptic() {
-  if (typeof navigator === "undefined" || typeof navigator.vibrate !== "function") {
-    return;
-  }
-  try {
-    navigator.vibrate(12);
-  } catch {
-    /* Vibration throws when the document is not allowed to vibrate. */
-  }
 }
 
 const PAGES = [
@@ -264,12 +253,12 @@ export function LogActionSwipe({
   const [index, setIndex] = useState(1);
 
   const log = useCallback(() => {
-    clickHaptic();
+    void haptic("tick");
     onLog();
   }, [onLog]);
 
   const drop = useCallback(() => {
-    clickHaptic();
+    void haptic("tick");
     onDrop();
   }, [onDrop]);
 

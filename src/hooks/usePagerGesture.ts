@@ -1,6 +1,36 @@
 import { useCallback, useEffect, useRef, type RefObject } from "react";
 
 const LOCK_PX = 8;
+
+export type PagerAxis = "x" | "y";
+
+/**
+ * Which way a drag belongs. Finger travel along `axis` locks the pager.
+ * The other axis yields so a reel, a scroll, or a sideways drop can take it.
+ */
+export function pagerLock(
+  dx: number,
+  dy: number,
+  axis: PagerAxis,
+): "pending" | "yield" | "lock" {
+  if (Math.hypot(dx, dy) < LOCK_PX) return "pending";
+  const primary = axis === "y" ? Math.abs(dy) : Math.abs(dx);
+  const cross = axis === "y" ? Math.abs(dx) : Math.abs(dy);
+  if (primary <= cross) return "yield";
+  return "lock";
+}
+
+/** Arrow keys for one axis. Down and right advance. Up and left go back. */
+export function pagerKeyStep(key: string, axis: PagerAxis): -1 | 0 | 1 {
+  if (axis === "y") {
+    if (key === "ArrowDown") return 1;
+    if (key === "ArrowUp") return -1;
+    return 0;
+  }
+  if (key === "ArrowRight") return 1;
+  if (key === "ArrowLeft") return -1;
+  return 0;
+}
 const BASE_SETTLE_MS = 200;
 const MIN_SETTLE_MS = 110;
 const MAX_SETTLE_MS = 240;
@@ -56,24 +86,23 @@ function rubberband(offset: number, dim: number) {
   return Math.sign(offset) * (1 - 1 / (x / limit + 1)) * limit;
 }
 
-function canScrollNestedX(
+function canScrollNested(
   root: HTMLElement,
   start: EventTarget | null,
-  dx: number,
+  delta: number,
+  axis: PagerAxis,
 ) {
   let node = start instanceof HTMLElement ? start : null;
   while (node && node !== root) {
     const style = window.getComputedStyle(node);
-    const overflowX = style.overflowX;
-    if (
-      (overflowX === "auto" || overflowX === "scroll") &&
-      node.scrollWidth > node.clientWidth + 1
-    ) {
-      const max = node.scrollWidth - node.clientWidth;
-      if (
-        (dx < 0 && node.scrollLeft < max - 1) ||
-        (dx > 0 && node.scrollLeft > 1)
-      ) {
+    const overflow = axis === "y" ? style.overflowY : style.overflowX;
+    const scroll = axis === "y" ? node.scrollTop : node.scrollLeft;
+    const span =
+      axis === "y"
+        ? node.scrollHeight - node.clientHeight
+        : node.scrollWidth - node.clientWidth;
+    if ((overflow === "auto" || overflow === "scroll") && span > 1) {
+      if ((delta < 0 && scroll < span - 1) || (delta > 0 && scroll > 1)) {
         return true;
       }
     }
@@ -86,20 +115,23 @@ function isExemptTarget(
   target: EventTarget | null,
   pageClaim: boolean,
   root: HTMLElement,
+  axis: PagerAxis,
 ) {
   if (!(target instanceof Element)) return false;
   // The logged-set line scrolls and swipes on its own. A parent pager leaves it.
   if (target.closest("[data-ledger]")) return true;
   // The chart and its range words own their sideways gesture.
-  if (target.closest(".quote-plot, .quote-ranges")) return true;
+  if (axis === "x" && target.closest(".quote-plot, .quote-ranges")) return true;
   if (target.closest("input, textarea, select, [contenteditable='true']")) {
     // The log pill is the figures. Its own sideways swipe still owns them.
     if (pageClaim && root.hasAttribute("data-log-bar")) return false;
     return true;
   }
-  // The log circle has its own sideways swipe. A parent pager leaves it alone.
+  // The figures own a vertical reel and a sideways drop. A parent pager leaves them.
   const logBar = target.closest("[data-log-bar]");
   if (logBar && logBar !== root && root.contains(logBar)) return true;
+  // A vertical feed must not steal the reel, the rack, or any marked control.
+  if (axis === "y" && target.closest("[data-no-pager]")) return true;
   if (pageClaim) return false;
   return Boolean(target.closest("[data-no-pager]"));
 }
@@ -122,17 +154,19 @@ type Track = {
   x: number;
   y: number;
   origin: number;
-  lastX: number;
+  lastPrimary: number;
   lastT: number;
   vx: number;
   locked: boolean;
-  width: number;
+  size: number;
 };
 
 /**
- * Finger-tracked horizontal paging. Document listeners own the drag — never
- * pointer capture, so a WebGL canvas cannot cancel the swipe. Vertical intent
- * still scrolls the page. `claim: "page"` starts from any child except fields.
+ * Finger-tracked paging on one axis. Document listeners own the drag — never
+ * pointer capture, so a WebGL canvas cannot cancel the swipe. The other axis
+ * still belongs to whatever already owned it: a scroll, a reel, or a drop.
+ * `claim: "page"` starts from any child except fields. On `y`, marked
+ * controls stay exempt so the weight reel is not the page swipe.
  */
 export function usePagerGesture({
   count,
@@ -142,7 +176,9 @@ export function usePagerGesture({
   onProgress,
   onIndexChange,
   getWidth,
+  getSize,
   claim = "controls",
+  axis = "x",
 }: {
   count: number;
   index: number;
@@ -150,9 +186,13 @@ export function usePagerGesture({
   rootRef: RefObject<HTMLElement | null>;
   onProgress: (progress: number, dragging: boolean, targetIndex: number) => void;
   onIndexChange: (index: number) => void;
+  /** Page extent along the axis. `getSize` wins when both are set. */
   getWidth?: () => number;
-  /** `page` claims every horizontal drag; `controls` honors `[data-no-pager]`. */
+  getSize?: () => number;
+  /** `page` claims every drag on the axis; `controls` honors `[data-no-pager]`. */
   claim?: "controls" | "page";
+  /** `x` pages sideways. `y` pages with the finger moving up toward the next page. */
+  axis?: PagerAxis;
 }): { goTo: (index: number, animate?: boolean) => void } {
   const progress = useRef(index);
   const targetRef = useRef(index);
@@ -165,6 +205,8 @@ export function usePagerGesture({
   const onProgressRef = useRef(onProgress);
   const onIndexRef = useRef(onIndexChange);
   const getWidthRef = useRef(getWidth);
+  const getSizeRef = useRef(getSize);
+  const axisRef = useRef(axis);
   const claimRef = useRef(claim);
   const suppressClick = useRef(false);
   indexRef.current = index;
@@ -172,6 +214,8 @@ export function usePagerGesture({
   onProgressRef.current = onProgress;
   onIndexRef.current = onIndexChange;
   getWidthRef.current = getWidth;
+  getSizeRef.current = getSize;
+  axisRef.current = axis;
   claimRef.current = claim;
 
   const paint = useCallback(
@@ -239,7 +283,7 @@ export function usePagerGesture({
     (next: number, animate = true) => {
       dragging.current = false;
       track.current = null;
-      const width = getWidthRef.current?.() ?? 360;
+      const width = getSizeRef.current?.() ?? getWidthRef.current?.() ?? 360;
       settleTo(next, animate, 0, width);
     },
     [settleTo],
@@ -260,6 +304,15 @@ export function usePagerGesture({
     if (!root || !enabled || count < 2) return;
 
     const pageClaim = () => claimRef.current === "page";
+    const axisNow = () => axisRef.current;
+    const readSize = () => {
+      const from = getSizeRef.current?.() ?? getWidthRef.current?.();
+      if (from && from > 0) return from;
+      const rect = root.getBoundingClientRect();
+      return axisNow() === "y" ? rect.height : rect.width;
+    };
+    const primaryOf = (event: PointerEvent) =>
+      axisNow() === "y" ? event.clientY : event.clientX;
 
     const dropWindow = () => {
       document.removeEventListener("pointermove", onMove, true);
@@ -267,16 +320,16 @@ export function usePagerGesture({
       document.removeEventListener("pointercancel", onCancel, true);
     };
 
-    const clampedFromFinger = (current: Track, clientX: number) => {
-      const dx = clientX - current.x;
+    const clampedFromFinger = (current: Track, client: number) => {
+      const delta = client - (axisNow() === "y" ? current.y : current.x);
       const max = Math.max(0, countRef.current - 1);
-      const unclamped = current.origin - dx / current.width;
+      const unclamped = current.origin - delta / current.size;
       if (unclamped < 0) {
-        return rubberband(unclamped * current.width, current.width) / current.width;
+        return rubberband(unclamped * current.size, current.size) / current.size;
       }
       if (unclamped > max) {
-        const over = (unclamped - max) * current.width;
-        return max + rubberband(over, current.width) / current.width;
+        const over = (unclamped - max) * current.size;
+        return max + rubberband(over, current.size) / current.size;
       }
       return unclamped;
     };
@@ -298,7 +351,7 @@ export function usePagerGesture({
       }
 
       if (!commit || !current.locked) {
-        settleTo(targetRef.current, true, 0, current.width);
+        settleTo(targetRef.current, true, 0, current.size);
         return;
       }
 
@@ -307,7 +360,7 @@ export function usePagerGesture({
       const next = prefersReducedMotion()
         ? commitIndex(current.origin, 0, countRef.current)
         : commitIndex(progress.current, vx, countRef.current);
-      settleTo(next, true, vx, current.width);
+      settleTo(next, true, vx, current.size);
     };
 
     const onMove = (event: PointerEvent) => {
@@ -318,20 +371,25 @@ export function usePagerGesture({
       const max = Math.max(0, countRef.current - 1);
 
       if (!current.locked) {
-        if (Math.hypot(dx, dy) < LOCK_PX) return;
-        if (Math.abs(dx) <= Math.abs(dy)) {
+        const decision = pagerLock(dx, dy, axisNow());
+        if (decision === "pending") return;
+        if (decision === "yield") {
           track.current = null;
           dropWindow();
           if (Math.abs(progress.current - targetRef.current) > 0.001) {
-            settleTo(targetRef.current, true, 0, current.width);
+            settleTo(targetRef.current, true, 0, current.size);
           }
           return;
         }
-        if (!pageClaim() && canScrollNestedX(root, event.target, dx)) {
+        const primaryDelta = axisNow() === "y" ? dy : dx;
+        if (
+          (!pageClaim() || axisNow() === "y") &&
+          canScrollNested(root, event.target, primaryDelta, axisNow())
+        ) {
           track.current = null;
           dropWindow();
           if (Math.abs(progress.current - targetRef.current) > 0.001) {
-            settleTo(targetRef.current, true, 0, current.width);
+            settleTo(targetRef.current, true, 0, current.size);
           }
           return;
         }
@@ -339,29 +397,36 @@ export function usePagerGesture({
         dragging.current = true;
         suppressClick.current = true;
         if (event.cancelable) event.preventDefault();
-        const first = clampedFromFinger(current, event.clientX);
+        const first = clampedFromFinger(current, primaryOf(event));
         const liveTarget = Math.max(0, Math.min(max, Math.round(first)));
         targetRef.current = liveTarget;
         paint(first, true, liveTarget);
+        // A vertical page may grow to the taller neighbor on that paint.
+        // Re-read the stride once so the finger and the frame agree.
+        if (axisNow() === "y") {
+          const resized = readSize();
+          if (resized > 8) current.size = resized;
+        }
       }
 
       if (event.cancelable) event.preventDefault();
+      const primary = primaryOf(event);
       const dt = event.timeStamp - current.lastT;
       if (dt > 0 && dt < 100) {
-        const instVx = (event.clientX - current.lastX) / dt;
+        const instVx = (primary - current.lastPrimary) / dt;
         current.vx =
           current.vx === 0 ? instVx : current.vx * 0.35 + instVx * 0.65;
-        current.lastX = event.clientX;
+        current.lastPrimary = primary;
         current.lastT = event.timeStamp;
       } else if (dt >= 100) {
         current.vx = 0;
-        current.lastX = event.clientX;
+        current.lastPrimary = primary;
         current.lastT = event.timeStamp;
       }
 
       const next = prefersReducedMotion()
         ? current.origin
-        : clampedFromFinger(current, event.clientX);
+        : clampedFromFinger(current, primary);
       progress.current = next;
       const liveTarget = Math.max(0, Math.min(max, Math.round(next)));
       targetRef.current = liveTarget;
@@ -396,22 +461,21 @@ export function usePagerGesture({
     const onDown = (event: PointerEvent) => {
       if (!event.isPrimary) return;
       if (event.pointerType === "mouse" && event.button !== 0) return;
-      if (isExemptTarget(event.target, pageClaim(), root)) return;
+      if (isExemptTarget(event.target, pageClaim(), root, axisNow())) return;
       stopSettle();
       stopPaintRaf();
-      const width =
-        getWidthRef.current?.() ?? root.getBoundingClientRect().width;
-      if (width < 8) return;
+      const size = readSize();
+      if (size < 8) return;
       track.current = {
         id: event.pointerId,
         x: event.clientX,
         y: event.clientY,
         origin: progress.current,
-        lastX: event.clientX,
+        lastPrimary: primaryOf(event),
         lastT: event.timeStamp,
         vx: 0,
         locked: false,
-        width: Math.max(width, 1),
+        size: Math.max(size, 1),
       };
       document.addEventListener("pointermove", onMove, {
         capture: true,
@@ -432,13 +496,10 @@ export function usePagerGesture({
       ) {
         return;
       }
-      if (event.key === "ArrowRight") {
-        event.preventDefault();
-        goTo(indexRef.current + 1);
-      } else if (event.key === "ArrowLeft") {
-        event.preventDefault();
-        goTo(indexRef.current - 1);
-      }
+      const step = pagerKeyStep(event.key, axisNow());
+      if (step === 0) return;
+      event.preventDefault();
+      goTo(indexRef.current + step);
     };
 
     const onTouchMove = (event: TouchEvent) => {

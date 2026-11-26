@@ -52,6 +52,21 @@ function daysFromAnchor(split: RotationSplit, date: Date): number {
   return Math.round((localMidnightMs(date) - anchor.getTime()) / MS_PER_DAY);
 }
 
+/**
+ * 1-based pass through the loop. A missed day does not reset it: the number
+ * follows the calendar, so it is never a streak.
+ */
+export function rotationNumber(
+  split: RotationSplit,
+  date: Date = new Date(),
+): number | null {
+  const len = split.dayTemplateIds.length;
+  if (len === 0) return null;
+  const raw = (split.anchorIndex ?? 0) + daysFromAnchor(split, date);
+  const number = Math.floor(raw / len) + 1;
+  return number >= 1 ? number : null;
+}
+
 /** Rotation position for a calendar date, or null for an empty split. */
 export function rotationIndexForDate(
   split: RotationSplit,

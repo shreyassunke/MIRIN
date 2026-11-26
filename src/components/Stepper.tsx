@@ -6,6 +6,7 @@ import {
   useState,
   type PointerEvent as ReactPointerEvent,
 } from "react";
+import { haptic } from "../lib/native";
 import { spectrumTone } from "../lib/spectrum";
 import { formatWeight } from "../lib/workout";
 import { FigureSpectrumContext } from "./FigureSpectrum";
@@ -20,17 +21,6 @@ function prefersReducedMotion() {
     typeof window !== "undefined" &&
     window.matchMedia("(prefers-reduced-motion: reduce)").matches
   );
-}
-
-function tickHaptic() {
-  if (typeof navigator === "undefined" || typeof navigator.vibrate !== "function") {
-    return;
-  }
-  try {
-    navigator.vibrate(8);
-  } catch {
-    /* Vibration throws when the document is not allowed to vibrate. */
-  }
 }
 
 function easeOutExpo(t: number) {
@@ -212,7 +202,7 @@ export function Stepper({
     if (next === valueRef.current) return false;
     valueRef.current = next;
     onChange(next);
-    tickHaptic();
+    void haptic("tick");
     return true;
   };
 

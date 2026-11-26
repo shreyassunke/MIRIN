@@ -1,0 +1,170 @@
+[
+  {
+    "id": "targets",
+    "topicId": "mind",
+    "question": "What makes a target work?",
+    "answer": "Specific, hard",
+    "aside": "The log is the feedback a target needs. A target is a weight on one lift. The blueprint states a number and the working. It does not set the target for you.",
+    "points": [
+      {
+        "text": "Across 35 years of experiments, specific and difficult goals led to higher performance than vague goals or easy ones, when the person was committed, able, and given feedback.",
+        "source": "locke-2002",
+        "verified": true
+      },
+      {
+        "text": "Goals work by directing attention, raising effort, extending persistence, and leading people to use or invent a strategy. Under uncertainty, nearby goals outperform one distant goal.",
+        "source": "locke-2002",
+        "verified": true
+      },
+      {
+        "text": "A goal fails the replication when it is not the thing being measured, when there is no feedback, when commitment is missing, or when a performance goal is set for a task the person has not learned yet.",
+        "source": "locke-2002",
+        "verified": true
+      }
+    ],
+    "sources": [
+      {
+        "id": "locke-2002",
+        "authors": "E. A. Locke, G. P. Latham",
+        "year": 2002,
+        "title": "Building a practically useful theory of goal setting and task motivation: A 35-year odyssey",
+        "journal": "American Psychologist",
+        "doi": "10.1037/0003-066X.57.9.705",
+        "url": "https://doi.org/10.1037/0003-066X.57.9.705"
+      }
+    ],
+    "related": {
+      "route": "/history",
+      "routeLabel": "History"
+    },
+    "connects": [
+      "progression",
+      "habits",
+      "if-then"
+    ]
+  },
+  {
+    "id": "habits",
+    "topicId": "mind",
+    "question": "How long does a habit take?",
+    "answer": "66 days",
+    "points": [
+      {
+        "text": "Automaticity rose along a curve that flattens. For the 39 people whose curve fit well, the median time to 95% of their own plateau was 66 days. The range was 18 to 254. The model did not fit everyone: 96 started, 82 gave enough data, and 62 could be fit at all.",
+        "source": "lally-2010",
+        "verified": true
+      },
+      {
+        "text": "Doing the behavior more consistently made the curve fit better. Missing one opportunity did not materially change the process.",
+        "source": "lally-2010",
+        "verified": true
+      }
+    ],
+    "sources": [
+      {
+        "id": "lally-2010",
+        "authors": "P. Lally, C. H. M. van Jaarsveld, H. W. W. Potts, J. Wardle",
+        "year": 2010,
+        "title": "How are habits formed: Modelling habit formation in the real world",
+        "journal": "European Journal of Social Psychology",
+        "doi": "10.1002/ejsp.674",
+        "url": "https://doi.org/10.1002/ejsp.674"
+      }
+    ],
+    "figure": {
+      "id": "habit-curve",
+      "caption": "Automaticity rises and flattens. The median time to 95% of a person's own plateau was 66 days, ranging from 18 to 254."
+    },
+    "connects": [
+      "missed-day",
+      "targets"
+    ]
+  },
+  {
+    "id": "if-then",
+    "topicId": "mind",
+    "question": "What beats a vague intention?",
+    "answer": "If, then",
+    "points": [
+      {
+        "text": "A strong intention, \"I intend to reach Z\", does not by itself produce the result. People miss the moment, get distracted, or do not know the next action.",
+        "source": "gollwitzer-2006",
+        "verified": true
+      },
+      {
+        "text": "An implementation intention spells out the cue and the action in advance: if situation Y, then I do X. Across 94 tests the effect on reaching the goal was medium to large, d = 0.65.",
+        "source": "gollwitzer-2006",
+        "verified": true
+      }
+    ],
+    "sources": [
+      {
+        "id": "gollwitzer-2006",
+        "authors": "P. M. Gollwitzer, P. Sheeran",
+        "year": 2006,
+        "title": "Implementation intentions and goal achievement: A meta-analysis of effects and processes",
+        "journal": "Advances in Experimental Social Psychology",
+        "doi": "10.1016/S0065-2601(06)38002-1",
+        "url": "https://doi.org/10.1016/S0065-2601(06)38002-1"
+      }
+    ],
+    "connects": [
+      "targets",
+      "hard-day"
+    ]
+  },
+  {
+    "id": "hard-day",
+    "topicId": "mind",
+    "question": "What carries a hard day?",
+    "answer": "A plan",
+    "points": [
+      {
+        "text": "Commitment and feedback are conditions for a goal to work. Without them, specific difficult goals do not reliably raise performance.",
+        "source": "locke-2002",
+        "verified": true
+      },
+      {
+        "text": "Deciding the cue and the action ahead of time, \"if Y, then X\", made goal attainment more likely across 94 tests (d = 0.65).",
+        "source": "gollwitzer-2006",
+        "verified": true
+      }
+    ],
+    "sources": [
+      {
+        "id": "locke-2002",
+        "authors": "E. A. Locke, G. P. Latham",
+        "year": 2002,
+        "title": "Building a practically useful theory of goal setting and task motivation: A 35-year odyssey",
+        "journal": "American Psychologist",
+        "doi": "10.1037/0003-066X.57.9.705",
+        "url": "https://doi.org/10.1037/0003-066X.57.9.705"
+      },
+      {
+        "id": "gollwitzer-2006",
+        "authors": "P. M. Gollwitzer, P. Sheeran",
+        "year": 2006,
+        "title": "Implementation intentions and goal achievement: A meta-analysis of effects and processes",
+        "journal": "Advances in Experimental Social Psychology",
+        "doi": "10.1016/S0065-2601(06)38002-1",
+        "url": "https://doi.org/10.1016/S0065-2601(06)38002-1"
+      }
+    ],
+    "clips": [
+      {
+        "videoId": "Rtv84F3kzIs",
+        "creator": "plitt",
+        "label": "It begins now"
+      },
+      {
+        "videoId": "LDaIM9KDZwo",
+        "creator": "plitt",
+        "label": "Own it, work for it, fight for it"
+      }
+    ],
+    "connects": [
+      "if-then",
+      "targets"
+    ]
+  }
+]

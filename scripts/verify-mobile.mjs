@@ -15,13 +15,64 @@ const context = await browser.newContext({
 const page = await context.newPage();
 const errors = [];
 const failures = [];
-page.on("pageerror", (err) => errors.push(err.message));
+const isAuthNoise = (text) =>
+  /supabase|Failed to fetch|net::ERR|401|AuthApiError|Invalid Refresh Token/i.test(text);
+page.on("pageerror", (err) => {
+  if (!isAuthNoise(err.message)) errors.push(err.message);
+});
 page.on("console", (msg) => {
-  if (msg.type() === "error") errors.push(msg.text());
+  if (msg.type() === "error" && !isAuthNoise(msg.text())) errors.push(msg.text());
 });
 const expect = async (name, cond) => {
   if (!(await cond())) failures.push(name);
 };
+
+const stubUser = {
+  id: "00000000-0000-4000-8000-000000000000",
+  aud: "authenticated",
+  role: "authenticated",
+  email: "lifter@example.com",
+  user_metadata: { full_name: "Verification Run" },
+  app_metadata: {},
+  created_at: new Date().toISOString(),
+};
+await page.route("**/auth/v1/**", async (route) => {
+  const url = route.request().url();
+  await route.fulfill({
+    status: 200,
+    contentType: "application/json",
+    body: url.includes("/user")
+      ? JSON.stringify(stubUser)
+      : url.includes("/token")
+        ? JSON.stringify({
+            access_token: "local-verification-token",
+            token_type: "bearer",
+            expires_in: 31536000,
+            expires_at: Math.floor(Date.now() / 1000) + 31536000,
+            refresh_token: "local-verification-refresh",
+            user: stubUser,
+          })
+        : "{}",
+  });
+});
+await page.goto(`${BASE}/auth`, { waitUntil: "domcontentloaded" });
+await page.evaluate(async (user) => {
+  const mod = await import("/src/lib/supabase.ts");
+  const client = mod.getSupabase();
+  const key = client?.auth?.storageKey;
+  if (!key) return;
+  localStorage.setItem(
+    key,
+    JSON.stringify({
+      access_token: "local-verification-token",
+      token_type: "bearer",
+      expires_in: 31536000,
+      expires_at: Math.floor(Date.now() / 1000) + 31536000,
+      refresh_token: "local-verification-refresh",
+      user,
+    }),
+  );
+}, stubUser);
 
 await page.goto(`${BASE}/today`, { waitUntil: "networkidle" });
 await page.waitForTimeout(700);
@@ -60,74 +111,68 @@ await expect("mobile nav pill visible", () =>
   page.getByRole("link", { name: "Today" }).isVisible(),
 );
 
-// Open Lateral Raise -> dumbbell wheel, prefilled at 15 lb.
-await page.getByRole("button", { name: /Lateral Raise/ }).click();
-await page.waitForTimeout(500);
-const wheel = page.getByRole("listbox", { name: /Dumbbell weight/ });
-await expect("wheel visible", () => wheel.isVisible());
-await expect("wheel prefilled at 15", () =>
-  page
-    .getByRole("option", { name: "15", exact: true })
-    .getAttribute("aria-selected")
-    .then((v) => v === "true"),
-);
-await page.screenshot({ path: `${OUT}/wheel-initial.png`, fullPage: true });
-
-// Flick the snap picker: scroll three notches heavier (15 -> 22.5 in lb steps).
-await wheel.evaluate((el) => {
-  const opt = el.querySelector('[role="option"]');
-  const itemW = opt ? opt.getBoundingClientRect().width : 80;
-  el.scrollBy({ left: itemW * 3, behavior: "instant" });
+const feed = page.getByRole("region", { name: /Swipe up or down/ });
+await expect("vertical feed is labelled", () => feed.isVisible());
+const before = await feed.getAttribute("aria-label");
+const frame = await page.locator("[data-exercise-frame]").boundingBox();
+if (frame && before && /of [2-9]/.test(before)) {
+  await page.mouse.move(frame.x + frame.width / 2, frame.y + frame.height * 0.45);
+  await page.mouse.down();
+  await page.mouse.move(frame.x + frame.width / 2, frame.y + frame.height * 0.45 - 260, {
+    steps: 14,
+  });
+  await page.mouse.up();
+  await page.waitForTimeout(1000);
+}
+await expect("swipe up advances the exercise", async () => {
+  const label = await feed.getAttribute("aria-label");
+  return Boolean(label && /Exercise 2 of/.test(label));
 });
-await page.waitForTimeout(500);
-await expect("wheel scrolled to 22.5", () =>
-  page
-    .getByRole("option", { name: "22.5", exact: true })
-    .getAttribute("aria-selected")
-    .then((v) => v === "true"),
-);
-await expect("total shows 22.5", () =>
-  page.locator("text=22.5").first().isVisible(),
-);
-await page.screenshot({ path: `${OUT}/wheel-scrolled.png`, fullPage: true });
+await page.screenshot({ path: `${OUT}/feed-advanced.png` });
 
-// Tap an option -> snaps there.
-await page.getByRole("option", { name: "30", exact: true }).click();
-await page.waitForTimeout(700);
-await expect("tap selects 30", () =>
-  page
-    .getByRole("option", { name: "30", exact: true })
-    .getAttribute("aria-selected")
-    .then((v) => v === "true"),
-);
-
-// Log the set with the wheel value.
-await page.getByRole("button", { name: /^Log set 1/ }).click();
-await page.waitForTimeout(500);
-await expect("set logged at 30", () =>
-  page.locator("text=30×8").first().isVisible(),
-);
-await page.getByRole("button", { name: "Dismiss rest timer" }).click();
-
-// Unit switch repositions the wheel to the nearest kg dumbbell.
-await page
-  .getByRole("group", { name: "Weight unit" })
-  .getByRole("button", { name: "kg" })
-  .click();
-await page.waitForTimeout(600);
-await expect("kg wheel repositioned", async () => {
-  const selected = await page
-    .locator('[role="option"][aria-selected="true"]')
-    .first()
-    .textContent();
-  return selected !== null && Number(selected) > 0;
+const weight = page.getByRole("textbox", { name: /^Weight \(/ }).first();
+const parked = await feed.getAttribute("aria-label");
+const weightBefore = await weight.inputValue();
+const weightBox = await weight.boundingBox();
+if (weightBox) {
+  await page.mouse.move(weightBox.x + weightBox.width / 2, weightBox.y + weightBox.height / 2);
+  await page.mouse.down();
+  await page.mouse.move(
+    weightBox.x + weightBox.width / 2,
+    weightBox.y + weightBox.height / 2 - 160,
+    { steps: 12 },
+  );
+  await page.mouse.up();
+  await page.waitForTimeout(300);
+}
+await expect("weight drag stays on the exercise", async () => {
+  const label = await feed.getAttribute("aria-label");
+  return label === parked;
 });
-await page.screenshot({ path: `${OUT}/wheel-kg.png`, fullPage: true });
-await page
-  .getByRole("group", { name: "Weight unit" })
-  .getByRole("button", { name: "lb", exact: true })
-  .click();
-await page.waitForTimeout(400);
+await expect("weight drag changes the figure", async () =>
+  (await weight.inputValue()) !== weightBefore,
+);
+
+await page.getByRole("button", { name: /, history and form$/ }).click();
+await page.waitForTimeout(300);
+await expect("history sheet opens", () => page.getByRole("dialog").isVisible());
+await page.screenshot({ path: `${OUT}/history-sheet.png` });
+const held = await feed.getAttribute("aria-label");
+const dialogBox = await page.getByRole("dialog").boundingBox();
+if (dialogBox) {
+  await page.mouse.move(dialogBox.x + 40, dialogBox.y + dialogBox.height - 40);
+  await page.mouse.down();
+  await page.mouse.move(dialogBox.x + 40, dialogBox.y + dialogBox.height - 260, {
+    steps: 12,
+  });
+  await page.mouse.up();
+  await page.waitForTimeout(300);
+}
+await expect("open sheet blocks paging", async () =>
+  (await feed.getAttribute("aria-label")) === held,
+);
+await page.keyboard.press("Escape");
+await page.waitForTimeout(200);
 
 // Lazy routes still render.
 await page.goto(`${BASE}/profile/progress`, { waitUntil: "networkidle" });

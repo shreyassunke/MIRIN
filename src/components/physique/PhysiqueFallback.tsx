@@ -10,7 +10,7 @@ export function PhysiqueFallback({
   onSelect: (id: RegionId | null) => void;
 }) {
   return (
-    <ul className="absolute inset-0 grid content-start grid-cols-2 gap-2 overflow-auto sm:grid-cols-3">
+    <ul className="absolute inset-0 grid content-start grid-cols-1 gap-2 overflow-auto">
       {REGION_IDS.map((id) => {
         const active = id === selected;
         const trained = intensities[id] > 0;

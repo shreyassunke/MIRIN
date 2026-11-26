@@ -37,6 +37,10 @@ const loadProfileDetails = () =>
   import("./screens/ProfileDetails").then((m) => ({
     default: m.ProfileDetails,
   }));
+const loadLibrary = () =>
+  import("./features/library/Library").then((m) => ({ default: m.Library }));
+const loadRefPage = () =>
+  import("./features/library/RefPage").then((m) => ({ default: m.RefPage }));
 const loadSessionDetail = () =>
   import("./screens/SessionDetail").then((m) => ({
     default: m.SessionDetail,
@@ -45,6 +49,8 @@ const loadSessionDetail = () =>
 const ExerciseDetail = lazy(loadExerciseDetail);
 const ProfileDetails = lazy(loadProfileDetails);
 const SessionDetail = lazy(loadSessionDetail);
+const Library = lazy(loadLibrary);
+const RefPage = lazy(loadRefPage);
 
 const TodayPane = memo(Today);
 const HistoryPane = memo(History);
@@ -142,6 +148,7 @@ function ownerTabForPath(pathname: string): TabId {
   if (direct) return direct;
   if (pathname.startsWith("/history/")) return "history";
   if (pathname.startsWith("/profile/")) return "profile";
+  if (pathname.startsWith("/library")) return "profile";
   if (pathname.startsWith("/log/")) return "log";
   return "today";
 }
@@ -223,6 +230,8 @@ function ProtectedLayout() {
       void loadExerciseDetail();
       void loadSessionDetail();
       void loadProfileDetails();
+      void loadLibrary();
+      void loadRefPage();
     }, 120);
     return () => window.clearTimeout(t);
   }, []);
@@ -378,6 +387,8 @@ export default function App() {
           element={<Navigate to="/profile" replace />}
         />
         <Route path="/profile/details" element={<ProfileDetails />} />
+        <Route path="/library" element={<Library />} />
+        <Route path="/library/*" element={<RefPage />} />
         <Route
           path="/profile/appearance"
           element={<Navigate to="/profile/account" replace />}

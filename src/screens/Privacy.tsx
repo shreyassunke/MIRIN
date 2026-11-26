@@ -43,7 +43,10 @@ export function Privacy() {
         <ul className="mt-1.5 max-w-[65ch] list-disc space-y-1 pl-5 text-[15px] leading-relaxed text-muted">
           <li>Supabase stores the account and the synced log.</li>
           <li>Google or Apple, only if you choose that sign-in.</li>
-          <li>YouTube, only while a form video plays. The video is not downloaded.</li>
+          <li>
+            YouTube, only while a form video or library clip plays. The video is
+            not downloaded.
+          </li>
         </ul>
 
         <h2 className="mt-8 text-[15px] font-semibold tracking-tight">

@@ -11,7 +11,7 @@ import { newId } from "./workout";
 export type Gender = "male" | "female";
 
 const GENDER_KEY = "body.gender";
-const HEIGHT_KEY = "body.heightCm";
+export const HEIGHT_KEY = "body.heightCm";
 
 /** A sensible starting height so the stepper is never a blank field. */
 export const DEFAULT_HEIGHT_CM = 178;

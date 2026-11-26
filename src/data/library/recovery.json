@@ -1,0 +1,171 @@
+[
+  {
+    "id": "sleep",
+    "topicId": "recovery",
+    "question": "What does a short night do to lifting?",
+    "answer": "−7.6%",
+    "points": [
+      {
+        "text": "Across 69 papers, sleep of 6 hours or less in 24 hours cut exercise performance by 7.56% on average (95% interval −11.9 to −3.13). The hit showed up in every category they scored, including strength.",
+        "source": "craven-2022",
+        "verified": true
+      },
+      {
+        "text": "The loss was consistent for total deprivation and for waking earlier than usual. Evening sessions were hit. Morning sessions mostly were not. Performance fell about 0.4% per extra hour awake before the session, for deprivation and for early waking.",
+        "source": "craven-2022",
+        "verified": true
+      },
+      {
+        "text": "A review aimed at resistance training found that one sleepless night did little to strength. Several nights of short sleep could cut force on multi-joint lifts, not on single-joint ones. The 17 studies were rated moderate or weak.",
+        "source": "knowles-2018",
+        "verified": true
+      },
+      {
+        "text": "In 10 men, 48 hours awake after a hard eccentric session did not slow the return of strength, and creatine kinase rose the same either way. IL-6, IGF-1, and cortisol were higher without sleep.",
+        "source": "dattilo-2019",
+        "verified": true
+      }
+    ],
+    "sources": [
+      {
+        "id": "craven-2022",
+        "authors": "J. Craven, D. McCartney, B. Desbrow, S. Sabapathy, P. Bellinger, L. Roberts, C. Irwin",
+        "year": 2022,
+        "title": "Effects of acute sleep loss on physical performance: A systematic and meta-analytical review",
+        "journal": "Sports Medicine",
+        "doi": "10.1007/s40279-022-01706-y",
+        "url": "https://doi.org/10.1007/s40279-022-01706-y"
+      },
+      {
+        "id": "knowles-2018",
+        "authors": "O. E. Knowles, E. J. Drinkwater, C. S. Urwin, S. Lamon, B. Aisbett",
+        "year": 2018,
+        "title": "Inadequate sleep and muscle strength: Implications for resistance training",
+        "journal": "Journal of Science and Medicine in Sport",
+        "doi": "10.1016/j.jsams.2018.01.012",
+        "url": "https://doi.org/10.1016/j.jsams.2018.01.012"
+      },
+      {
+        "id": "dattilo-2019",
+        "authors": "M. Dattilo et al.",
+        "year": 2019,
+        "title": "Effects of sleep deprivation on acute skeletal muscle recovery after exercise",
+        "journal": "Medicine & Science in Sports & Exercise",
+        "doi": "10.1249/MSS.0000000000002137",
+        "url": "https://doi.org/10.1249/MSS.0000000000002137"
+      }
+    ],
+    "figure": {
+      "id": "hours-awake",
+      "caption": "For total sleep deprivation and for waking earlier than usual, performance fell about 0.4% per extra hour awake before the session."
+    },
+    "connects": [
+      "energy-balance",
+      "deload",
+      "missed-day"
+    ]
+  },
+  {
+    "id": "deload",
+    "topicId": "recovery",
+    "question": "What is a deload?",
+    "answer": "Less stress",
+    "points": [
+      {
+        "text": "A Delphi panel of strength and physique coaches agreed on a definition: a period of reduced training stress, meant to ease physical and mental fatigue, support recovery, and leave you ready for the next block. This is coach consensus, not a trial of outcomes.",
+        "source": "bell-2023",
+        "verified": true
+      },
+      {
+        "text": "The panel agreed volume can come down by fewer sets, fewer reps, or fewer days. Intensity can stay, rise, or fall. If intensity stays, volume comes down. A deload is not a taper: a taper sits before a competition and aims at a peak.",
+        "source": "bell-2023",
+        "verified": true
+      }
+    ],
+    "sources": [
+      {
+        "id": "bell-2023",
+        "authors": "L. Bell, B. W. Strafford, M. Coleman, P. Androulakis Korakakis, et al.",
+        "year": 2023,
+        "title": "Integrating deloading into strength and physique sports training programmes: An international Delphi consensus approach",
+        "journal": "Sports Medicine - Open",
+        "doi": "10.1186/s40798-023-00633-0",
+        "url": "https://doi.org/10.1186/s40798-023-00633-0"
+      }
+    ],
+    "connects": [
+      "sleep",
+      "weekly-sets"
+    ]
+  },
+  {
+    "id": "muscle-damage",
+    "topicId": "recovery",
+    "question": "Does soreness mean the muscle grew?",
+    "answer": "No",
+    "points": [
+      {
+        "text": "In 10 young men, the first week of training produced the most muscle damage and the largest rise in myofibrillar protein synthesis. Neither of those lined up with later growth.",
+        "source": "damas-2016",
+        "verified": true
+      },
+      {
+        "text": "By week 3, damage had fallen. Protein synthesis at week 3 and week 10 did line up with the growth in fiber size (r about 0.9). Fiber size itself was up only at week 10.",
+        "source": "damas-2016",
+        "verified": true
+      }
+    ],
+    "sources": [
+      {
+        "id": "damas-2016",
+        "authors": "F. Damas et al.",
+        "year": 2016,
+        "title": "Resistance training-induced changes in integrated myofibrillar protein synthesis are related to hypertrophy only after attenuation of muscle damage",
+        "journal": "The Journal of Physiology",
+        "doi": "10.1113/JP272472",
+        "url": "https://doi.org/10.1113/JP272472"
+      }
+    ],
+    "connects": [
+      "weekly-sets"
+    ]
+  },
+  {
+    "id": "missed-day",
+    "topicId": "recovery",
+    "question": "Does a missed day reset the habit?",
+    "answer": "No",
+    "aside": "A rest day in this log is a slot in the rotation. Missing a calendar day moves the next slot. There is no streak to break.",
+    "points": [
+      {
+        "text": "Ninety-six volunteers repeated a chosen behavior daily, in the same context, for 12 weeks. Missing one chance to do it did not materially change how the habit formed.",
+        "source": "lally-2010",
+        "verified": true
+      },
+      {
+        "text": "Automaticity rose toward a plateau. Among the 39 people whose curve fit well, the median time to 95% of that plateau was 66 days. The range was 18 to 254 days.",
+        "source": "lally-2010",
+        "verified": true
+      }
+    ],
+    "sources": [
+      {
+        "id": "lally-2010",
+        "authors": "P. Lally, C. H. M. van Jaarsveld, H. W. W. Potts, J. Wardle",
+        "year": 2010,
+        "title": "How are habits formed: Modelling habit formation in the real world",
+        "journal": "European Journal of Social Psychology",
+        "doi": "10.1002/ejsp.674",
+        "url": "https://doi.org/10.1002/ejsp.674"
+      }
+    ],
+    "related": {
+      "route": "/split",
+      "routeLabel": "Split"
+    },
+    "connects": [
+      "habits",
+      "sleep"
+    ]
+  }
+]

@@ -828,6 +828,108 @@ html[data-mode="light"] .page-subtitle {
   outline-offset: -4px;
 }
 
+/* File-explorer path. Sits in the header's back slot. A long trail scrolls;
+   the current segment stays at the end. The fade only appears once it overflows. */
+.page-header-back:has(.explorer-path) {
+  max-width: 100%;
+  min-width: 0;
+}
+
+.explorer-path {
+  max-width: 100%;
+  min-width: 0;
+  overflow: hidden;
+  padding-inline: 2px;
+}
+
+.explorer-path-scroll {
+  display: flex;
+  min-width: 0;
+  max-width: 100%;
+  overflow-x: auto;
+  overflow-y: hidden;
+  overflow-anchor: none;
+  overscroll-behavior-x: contain;
+  touch-action: pan-x;
+  scroll-behavior: auto;
+}
+
+.explorer-path-scroll.is-overflow {
+  mask-image: linear-gradient(to right, transparent, #000 0.75rem);
+  -webkit-mask-image: linear-gradient(to right, transparent, #000 0.75rem);
+}
+
+.explorer-path ol {
+  display: flex;
+  flex: none;
+  align-items: center;
+  width: max-content;
+  min-height: 44px;
+  margin: 0 0 0 auto;
+  padding: 0;
+  list-style: none;
+}
+
+.explorer-path li {
+  display: flex;
+  align-items: center;
+}
+
+.explorer-path a,
+.explorer-path [aria-current="page"] {
+  display: inline-flex;
+  align-items: center;
+  height: 44px;
+  min-width: 44px;
+  padding-inline: 8px;
+  border-radius: 999px;
+  font-size: 17px;
+  font-weight: 590;
+  letter-spacing: -0.022em;
+  white-space: nowrap;
+  text-decoration: none;
+}
+
+.explorer-path a {
+  color: var(--color-muted);
+  transform: scale(1);
+  transition:
+    transform 180ms cubic-bezier(0.34, 1.56, 0.64, 1),
+    background-color 140ms var(--ease-out-expo),
+    color 140ms var(--ease-out-expo);
+}
+
+.explorer-path a:hover {
+  color: var(--color-ink);
+}
+
+.explorer-path [aria-current="page"] {
+  color: var(--color-ink);
+}
+
+.explorer-path a:active {
+  background-color: rgb(255 255 255 / 0.2);
+  transform: scale(0.92);
+  transition-duration: 100ms;
+  transition-timing-function: var(--ease-out-expo);
+}
+
+.explorer-path a:focus-visible {
+  outline: 2px solid var(--color-ink);
+  outline-offset: -4px;
+}
+
+.explorer-path-chevron {
+  width: 16px;
+  height: 16px;
+  flex: none;
+  color: var(--color-muted);
+}
+
+.synced-figure text {
+  font-family: var(--font-sans);
+}
+
 /* Instrument hosts. Wide layout keeps the resting size of each object.
    Phone sizes live with the half-screen frame, below. */
 .weight-stage {
@@ -858,7 +960,7 @@ html[data-mode="light"] .page-subtitle {
 .variation-model {
   width: 100%;
   cursor: pointer;
-  touch-action: pan-y;
+  touch-action: pan-x;
   -webkit-tap-highlight-color: transparent;
 }
 
@@ -872,6 +974,10 @@ html[data-mode="light"] .page-subtitle {
 .weight-stage:focus-visible {
   outline: 2px solid var(--color-ink);
   outline-offset: 4px;
+}
+
+.variation-movement {
+  color-scheme: dark;
 }
 
 .variation-option {
@@ -937,6 +1043,72 @@ html[data-mode="light"] .page-subtitle {
   font-weight: 400;
   line-height: 1.4;
   letter-spacing: 0;
+}
+
+.session-receipt {
+  display: flex;
+  flex-direction: column;
+  gap: 1.5rem;
+  width: 100%;
+  padding-bottom: 1rem;
+}
+
+.session-receipt-summary {
+  margin: 0;
+  color: var(--color-ink);
+  font-size: 0.9375rem;
+  line-height: 1.6;
+}
+
+.session-receipt-panel {
+  width: 100%;
+  border-radius: 20px;
+  padding: 0.25rem 1rem 0.5rem;
+}
+
+.session-receipt-panel ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.session-receipt-heading {
+  margin: 0.25rem 0 0;
+  padding-top: 0.875rem;
+  font-size: 0.8125rem;
+  font-weight: 500;
+  line-height: 1.4;
+  color: var(--color-muted);
+}
+
+.session-receipt-row {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 0.875rem 0;
+  border-bottom: 1px solid var(--color-hairline);
+  font-size: 0.9375rem;
+}
+
+.session-receipt-panel ul:last-child .session-receipt-row:last-child {
+  border-bottom: 0;
+}
+
+.session-receipt-row span:first-child {
+  color: var(--color-muted);
+}
+
+.session-receipt-row span:last-child {
+  color: var(--color-ink);
+  font-weight: 600;
+  text-align: right;
+}
+
+.session-receipt-row span.session-receipt-name {
+  color: var(--color-ink);
+  font-weight: 500;
+  text-align: left;
 }
 
 .rest-day-layer {
@@ -1668,6 +1840,7 @@ textarea {
 }
 
 html[data-mode="light"] .header-pill :is(button, a):active,
+html[data-mode="light"] .explorer-path a:active,
 html[data-mode="light"] .header-pill button.is-open,
 html[data-mode="light"] .unit-switch:active,
 html[data-mode="light"] .nav-pill-item:active .nav-pill-label {
@@ -2414,6 +2587,36 @@ html[data-mode="light"] .nav-pill-item:active .nav-pill-label {
   color: var(--color-muted);
 }
 
+.ledger-record {
+  flex: none;
+  width: 0.3125rem;
+  height: 0.3125rem;
+  margin-left: 0.35rem;
+  border-radius: 999px;
+  background: var(--color-ink);
+}
+
+.ledger-item.is-printing .ledger-record {
+  animation: ledger-record-in 160ms var(--ease-out-quint) both;
+}
+
+@keyframes ledger-record-in {
+  from {
+    opacity: 0;
+    transform: scale(0.6);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ledger-item.is-printing .ledger-record {
+    animation: none;
+  }
+}
+
 .ledger-times,
 .ledger-arrow {
   margin: 0 0.28rem;
@@ -2595,11 +2798,67 @@ html[data-mode="light"] .nav-pill-item:active .nav-pill-label {
   will-change: transform;
 }
 
+.exercise-deck.is-y .exercise-deck-track {
+  flex-direction: column;
+  height: 100%;
+}
+
 .exercise-deck-page {
   flex: 0 0 100%;
   width: 100%;
   min-width: 0;
   max-width: 100%;
+}
+
+.exercise-deck.is-y .exercise-deck-page {
+  max-width: none;
+  min-height: 0;
+}
+
+.exercise-frame {
+  position: relative;
+}
+
+.exercise-rail {
+  position: absolute;
+  top: 50%;
+  right: 0.125rem;
+  z-index: 2;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  pointer-events: none;
+  opacity: 0.4;
+  transform: translateY(-50%);
+  transition: opacity var(--motion-nav) var(--ease-out-expo);
+}
+
+.exercise-frame:has(.is-paging) .exercise-rail {
+  opacity: 1;
+}
+
+.exercise-rail-dot {
+  width: 5px;
+  height: 5px;
+  border-radius: 999px;
+  background: var(--color-muted);
+  transform: scale(0.8);
+}
+
+.exercise-rail-dot.is-done,
+.exercise-rail-dot.is-current {
+  background: var(--color-ink);
+}
+
+.exercise-rail-dot.is-current {
+  transform: scale(1);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .exercise-rail {
+    transition: none;
+  }
 }
 
 .load-pager-root {
@@ -3296,6 +3555,7 @@ html.reorder-active [data-reorder-index] {
   .auth-passage-mark,
   .unit-switch:active,
   .header-pill :is(button, a):active,
+  .explorer-path a:active,
   .quiet-menu-item:active,
   .variation-option:active,
   .variation-model[data-pressed],
@@ -3825,25 +4085,29 @@ html[data-mode="light"] {
 
 /*
   Year of training, in the contribution-graph arrangement: weeks are columns,
-  days are rows, and shade is set volume on the chalk ramp.
+  days are rows. Empty days stay the logbook recess. Days with sets use
+  GitHub's contribution greens — brighter means more in the dark, darker
+  means more on paper.
 */
 .contrib {
   --contrib-cell: 13px;
   --contrib-gap: 3px;
   --contrib-label: 32px;
   --contrib-0: #161616;
-  --contrib-1: #3a3a3a;
-  --contrib-2: #5c5c5c;
-  --contrib-3: #8f8f8f;
-  --contrib-4: #d4d4d4;
+  --contrib-1: #033a16;
+  --contrib-2: #196c2e;
+  --contrib-3: #2ea043;
+  --contrib-4: #56d364;
+  --contrib-edge: #0104090d;
 }
 
 html[data-mode="light"] .contrib {
   --contrib-0: #e4e1db;
-  --contrib-1: #c2beb6;
-  --contrib-2: #8a877f;
-  --contrib-3: #5c5a55;
-  --contrib-4: #1a1a1a;
+  --contrib-1: #aceebb;
+  --contrib-2: #4ac26b;
+  --contrib-3: #2da44e;
+  --contrib-4: #116329;
+  --contrib-edge: #1f23280d;
 }
 
 .contrib-scroll {
@@ -3934,6 +4198,11 @@ html[data-mode="light"] .contrib {
   border-radius: 2px;
 }
 
+.contrib-cell,
+.contrib-swatch {
+  box-shadow: inset 0 0 0 1px var(--contrib-edge);
+}
+
 .contrib-cell {
   display: block;
   padding: 0;
@@ -3970,6 +4239,7 @@ html[data-mode="light"] .contrib {
 
 .contrib-cell[aria-pressed="true"] {
   box-shadow:
+    inset 0 0 0 1px var(--contrib-edge),
     0 0 0 1px var(--color-bg),
     0 0 0 2.5px var(--color-ink);
 }
@@ -4495,13 +4765,21 @@ html[data-mode="light"] .record-logo {
   overscroll-behavior-x: none;
 }
 
-/* Horizontal intent pages the exercise. Vertical intent still scrolls. */
+/* Vertical intent pages the exercise. Sideways intent still reaches Drop. */
+.today-page,
 .today-page * {
+  touch-action: pan-x;
+}
+
+.today-page [data-no-pager],
+.today-page .today-lower,
+.today-page .today-lower * {
   touch-action: pan-y;
 }
 
-.today-page [data-no-pager] {
-  touch-action: pan-y;
+.today-page .load-swipe-field,
+.today-page .load-swipe-field :not(input):not(textarea):not(select) {
+  touch-action: pan-x;
 }
 
 /*
@@ -4511,9 +4789,12 @@ html[data-mode="light"] .record-logo {
 */
 .today-page .log-figure-slot,
 .today-page .log-figure-slot *,
+.today-page .load-swipe-field .log-figure-slot,
+.today-page .load-swipe-field .log-figure-slot *,
 .load-swipe-field .log-figure-slot,
 .load-swipe-field .log-figure-slot * {
-  touch-action: none;
+  /* Beats the feed's pan-x rule, which has to list every descendant. */
+  touch-action: none !important;
 }
 
 .today-page .quote-ranges,
@@ -4527,35 +4808,131 @@ html[data-mode="light"] .record-logo {
   touch-action: none;
 }
 
-.today-quote-viewport {
-  overflow: hidden;
-  margin-top: 2.5rem;
-  padding-top: 1.75rem;
+.exercise-sheet-root {
+  position: fixed;
+  inset: 0;
+  z-index: 60;
 }
 
-.today-quote-track {
+.exercise-sheet-scrim {
+  position: absolute;
+  inset: 0;
+  border: 0;
+  background: rgb(0 0 0 / 0.46);
+  cursor: pointer;
+}
+
+.exercise-sheet {
+  --sheet-rest: 22svh;
+  --sheet-drag: 0px;
+  /* Denser than a control, so the log underneath does not read through the estimate. */
+  background:
+    linear-gradient(180deg, rgb(255 255 255 / 0.05), transparent 28%),
+    color-mix(in srgb, var(--color-bg) 94%, transparent);
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  z-index: 1;
   display: flex;
-  align-items: flex-start;
+  flex-direction: column;
+  height: min(92svh, 100%);
+  border-radius: 20px 20px 0 0;
+  transform: translate3d(0, calc(var(--sheet-rest) + var(--sheet-drag)), 0);
+  transition: transform 200ms var(--ease-out-expo);
+  box-shadow:
+    var(--glass-panel-shadow),
+    0 -16px 40px rgb(0 0 0 / 0.35);
 }
 
-.today-quote-page {
-  flex: 0 0 100%;
+.exercise-sheet[data-detent="full"] {
+  --sheet-rest: 0px;
+}
+
+.exercise-sheet.is-dragging {
+  transition: none;
+}
+
+.exercise-sheet-handle {
+  display: flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
   width: 100%;
-  min-width: 0;
+  min-height: 44px;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  cursor: grab;
+  -webkit-tap-highlight-color: transparent;
 }
 
-@media (max-width: 767px) {
-  .today-quote-viewport {
-    /* The tab bar is glass, so the quote has to start below the fold. */
-    margin-top: calc(4.75rem + env(safe-area-inset-bottom, 0px));
-    padding-top: 0.25rem;
-    scroll-margin-top: 0.75rem;
+.exercise-sheet-handle span {
+  width: 2.25rem;
+  height: 0.25rem;
+  border-radius: 999px;
+  background: var(--color-muted);
+  opacity: 0.55;
+}
+
+.exercise-sheet-handle:focus-visible {
+  outline: 2px solid var(--color-muted);
+  outline-offset: -6px;
+}
+
+.exercise-sheet-body {
+  min-height: 0;
+  flex: 1 1 auto;
+  overflow: auto;
+  overscroll-behavior: contain;
+  padding: 0 1.25rem calc(1.25rem + env(safe-area-inset-bottom, 0px));
+  touch-action: pan-y;
+  -webkit-overflow-scrolling: touch;
+}
+
+.exercise-sheet .exercise-quote {
+  padding-bottom: 0.25rem;
+}
+
+.exercise-sheet .quote-plot {
+  margin-right: 0;
+}
+
+.form-heading {
+  margin-top: 2rem;
+  padding-bottom: 0.5rem;
+  border-bottom: 1px solid var(--color-hairline);
+  font-size: 1.125rem;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  color: var(--color-ink);
+}
+
+.form-heading + .quote-form {
+  margin-top: 1rem;
+}
+
+.form-video-short {
+  width: min(100%, 20rem);
+  max-height: 70svh;
+  aspect-ratio: 9 / 16;
+  margin-inline: auto;
+  min-height: 200px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .exercise-sheet {
+    height: min(92svh, 100%);
+    transform: none;
+    transition: none;
   }
-}
 
-@media (min-width: 768px) {
-  .today-quote-viewport {
-    margin-top: 3rem;
+  .exercise-sheet[data-detent="half"] {
+    height: min(70svh, 100%);
+  }
+
+  .exercise-sheet-scrim {
+    transition: none;
   }
 }
 
@@ -4605,6 +4982,25 @@ html[data-mode="light"] .record-logo {
   line-height: 1.1;
   letter-spacing: -0.025em;
   color: var(--color-ink);
+}
+
+.quote-value-lift {
+  animation: quote-value-lift 160ms var(--ease-out-quint);
+}
+
+@keyframes quote-value-lift {
+  from {
+    opacity: 0.45;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .quote-value-lift {
+    animation: none;
+  }
 }
 
 .quote-unit {
@@ -4766,7 +5162,7 @@ html[data-mode="light"] .record-logo {
   align-items: baseline;
   justify-content: space-between;
   gap: 1rem;
-  padding: 0.875rem 0;
+  padding: 0.75rem 0;
   border-bottom: 1px solid var(--color-hairline);
 }
 
@@ -4789,16 +5185,104 @@ a.quote-session:focus-visible {
   color: var(--color-ink);
 }
 
-.quote-plates {
-  display: block;
-  margin-top: 0.125rem;
-  font-size: 0.8125rem;
+.quote-read {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.quote-group + .quote-group {
+  margin-top: 0.3rem;
+}
+
+/* Pairs stay intact. A wrap breaks between sets, never through a number. */
+.quote-pairs {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0.2rem 0.45rem;
+  margin: 0;
+  font-size: 0.9375rem;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+  line-height: 1.35;
+  color: var(--color-ink);
+}
+
+.quote-set {
+  white-space: nowrap;
+}
+
+.quote-dot {
   color: var(--color-muted);
+  font-weight: 500;
+}
+
+.quote-set.is-warmup {
+  color: var(--color-muted);
+  font-weight: 500;
+}
+
+.quote-warm {
+  margin-right: 0.3rem;
+}
+
+.quote-pair {
+  white-space: nowrap;
+}
+
+.quote-times,
+.quote-arrow {
+  color: var(--color-muted);
+  font-weight: 500;
+}
+
+.quote-times {
+  margin: 0 0.04em;
+}
+
+.quote-arrow {
+  margin: 0 0.22rem;
+}
+
+.quote-side {
+  color: var(--color-muted);
+  font-size: 0.8125rem;
+  font-weight: 500;
+  letter-spacing: 0;
+  white-space: nowrap;
+}
+
+.quote-set .quote-side {
+  margin-left: 0.35rem;
+}
+
+.quote-pairs > .quote-side {
+  margin-left: 0;
+  align-self: baseline;
+}
+
+.quote-plates {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  column-gap: 0.7rem;
+  row-gap: 0.1rem;
+  margin: 0.15rem 0 0;
+  font-size: 0.8125rem;
+  font-weight: 400;
+  line-height: 1.35;
+  color: var(--color-muted);
+}
+
+.quote-plate-run {
+  white-space: nowrap;
 }
 
 .quote-when {
   flex: none;
   font-size: 0.8125rem;
+  line-height: 1.35;
+  white-space: nowrap;
   color: var(--color-muted);
 }
 
@@ -4877,22 +5361,41 @@ a.quote-session:focus-visible {
   }
 }
 
-/* Profile volume uses the same quote. The figure stands in the plot,
-   clear of the trailing ticks and the dates. The page already clears the tab bar. */
+/* Profile volume is one quote, then the region that filters it. The line
+   is the full width of the page. The figure sits under the ranges, and the
+   selected region's exercises sit beside the figure. */
 .volume-quote.exercise-quote {
   padding-bottom: 0;
 }
 
-.volume-quote .quote-plot {
+.volume-chart {
+  min-width: 0;
+}
+
+.volume-chart .quote-plot {
+  width: 100%;
   height: 18rem;
+  margin-top: 1rem;
+  margin-right: 0;
+}
+
+.volume-region {
+  display: flex;
+  align-items: flex-start;
+  gap: 1.25rem;
+  margin-top: 2rem;
 }
 
 .volume-figure {
-  position: absolute;
-  top: 0;
-  right: 3rem;
-  bottom: 1.375rem;
-  left: 0;
+  position: relative;
+  flex: 0 0 clamp(7.5rem, 36%, 11rem);
+  height: 16rem;
+}
+
+.volume-region .quote-sessions {
+  flex: 1 1 auto;
+  min-width: 0;
+  margin-top: 0;
 }
 
 .volume-quote .quote-ranges,
@@ -4901,8 +5404,8 @@ a.quote-session:focus-visible {
 }
 
 .volume-quote .quote-plot-note {
-  align-items: flex-end;
-  padding-bottom: 0.25rem;
+  align-items: center;
+  padding: 0 0.5rem;
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -4983,3 +5486,4 @@ a.quote-session:focus-visible {
     -webkit-backdrop-filter: none;
   }
 }
+

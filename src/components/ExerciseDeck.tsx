@@ -7,7 +7,7 @@ import {
   type ReactNode,
   type RefObject,
 } from "react";
-import { usePagerGesture } from "../hooks/usePagerGesture";
+import { usePagerGesture, type PagerAxis } from "../hooks/usePagerGesture";
 
 interface ExerciseDeckProps {
   index: number;
@@ -17,8 +17,14 @@ interface ExerciseDeckProps {
   frameKey: string;
   /** Pointer root for the swipe. Defaults to the stage. The logging screen passes the whole page. */
   gestureRootRef?: RefObject<HTMLElement | null>;
-  /** Same progress as the stage, so a reading below the fold can ride along. */
+  /** Same progress as the stage, so a sibling track can ride along. */
   onProgress?: (progress: number, dragging: boolean) => void;
+  /** `y` stacks exercises and advances on a finger moving up. */
+  axis?: PagerAxis;
+  /** False while a sheet owns the vertical drag. */
+  enabled?: boolean;
+  /** Exercises the lifter has called done. The rail paints those dots in ink. */
+  done?: boolean[];
   children: ReactNode;
 }
 
@@ -48,6 +54,9 @@ export function ExerciseDeck({
   frameKey,
   gestureRootRef,
   onProgress,
+  axis = "x",
+  enabled = true,
+  done,
   children,
 }: ExerciseDeckProps) {
   const pages = Children.toArray(children);
@@ -74,12 +83,21 @@ export function ExerciseDeck({
       const track = trackRef.current;
       const viewport = viewportRef.current;
       const reduced = prefersReducedMotion();
-      const width = viewport?.clientWidth ?? 0;
+      const vertical = axis === "y";
+      const extent = vertical
+        ? (viewport?.clientHeight ?? 0)
+        : (viewport?.clientWidth ?? 0);
       if (track) {
-        const x = reduced ? -Math.round(progress) * width : -progress * width;
-        track.style.transform = width
-          ? `translate3d(${x}px, 0, 0)`
-          : `translate3d(${-progress * 100}%, 0, 0)`;
+        const delta = reduced ? -Math.round(progress) * extent : -progress * extent;
+        if (vertical) {
+          track.style.transform = extent
+            ? `translate3d(0, ${delta}px, 0)`
+            : "translate3d(0, 0, 0)";
+        } else {
+          track.style.transform = extent
+            ? `translate3d(${delta}px, 0, 0)`
+            : `translate3d(${-progress * 100}%, 0, 0)`;
+        }
       }
       const inMotion =
         dragging || Math.abs(progress - Math.round(progress)) > 0.001;
@@ -103,8 +121,14 @@ export function ExerciseDeck({
         next = Math.max(pages[i] || 0, pages[Math.min(n - 1, i + 1)] || 0);
       }
       if (next > 0) viewport.style.height = `${Math.round(next)}px`;
+      if (vertical) {
+        pageRefs.current.forEach((page) => {
+          if (!page) return;
+          page.style.flexBasis = next > 0 ? `${Math.round(next)}px` : "";
+        });
+      }
     },
-    [],
+    [axis],
   );
 
   useEffect(() => {
@@ -120,23 +144,32 @@ export function ExerciseDeck({
   usePagerGesture({
     count,
     index,
-    enabled: paging,
+    enabled: paging && enabled,
     rootRef: gestureRootRef ?? rootRef,
     onProgress: paint,
     onIndexChange,
     getWidth: () => viewportRef.current?.clientWidth ?? 1,
+    getSize: () =>
+      axis === "y"
+        ? (viewportRef.current?.clientHeight ?? 1)
+        : (viewportRef.current?.clientWidth ?? 1),
     claim: "page",
+    axis,
   });
 
   const measure = useCallback(() => {
     const next: number[] = [];
     pageRefs.current.forEach((page, i) => {
       if (!page) return;
-      next[i] = page.scrollHeight;
+      const content = page.firstElementChild;
+      next[i] =
+        axis === "y" && content instanceof HTMLElement
+          ? content.scrollHeight
+          : page.scrollHeight;
     });
     heights.current = next;
     paint(progressRef.current, draggingRef.current, targetRef.current);
-  }, [paint]);
+  }, [axis, paint]);
 
   useLayoutEffect(() => {
     measure();
@@ -158,16 +191,32 @@ export function ExerciseDeck({
     if (!root || !paging) return;
     root.tabIndex = 0;
     root.setAttribute("role", "region");
+    const gesture =
+      axis === "y"
+        ? "Swipe up or down or use arrow keys to change exercise."
+        : "Swipe or use arrow keys to change exercise.";
     root.setAttribute(
       "aria-label",
-      `${label}. Exercise ${index + 1} of ${count}. Swipe or use arrow keys to change exercise.`,
+      `${label}. Exercise ${index + 1} of ${count}. ${gesture}`,
     );
     return () => {
       root.removeAttribute("role");
       root.removeAttribute("aria-label");
       root.removeAttribute("tabindex");
     };
-  }, [count, index, label, paging]);
+  }, [axis, count, index, label, paging]);
+
+  const vertical = axis === "y";
+  const rail =
+    vertical && count > 1 ? (
+      <div className="exercise-rail" aria-hidden="true">
+        {pages.map((_, i) => {
+          const state =
+            i === index ? "is-current" : done?.[i] ? "is-done" : "";
+          return <span key={i} className={`exercise-rail-dot ${state}`.trim()} />;
+        })}
+      </div>
+    ) : null;
 
   if (!paging) {
     return (
@@ -182,9 +231,15 @@ export function ExerciseDeck({
   }
 
   return (
-    <div className="exercise-frame" data-exercise-frame="">
+    <div
+      className={vertical ? "exercise-frame is-vertical" : "exercise-frame"}
+      data-exercise-frame=""
+    >
       <div ref={rootRef} className="load-swipe-field">
-        <div ref={viewportRef} className="exercise-deck">
+        <div
+          ref={viewportRef}
+          className={vertical ? "exercise-deck is-y" : "exercise-deck"}
+        >
           <div ref={trackRef} className="exercise-deck-track">
             {pages.map((child, i) => {
               const active = i === index;
@@ -205,6 +260,7 @@ export function ExerciseDeck({
           </div>
         </div>
       </div>
+      {rail}
     </div>
   );
 }
