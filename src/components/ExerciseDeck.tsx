@@ -23,8 +23,8 @@ interface ExerciseDeckProps {
   axis?: PagerAxis;
   /** False while a sheet owns the vertical drag. */
   enabled?: boolean;
-  /** Exercises the lifter has called done. The rail paints those dots in ink. */
-  done?: boolean[];
+  /** The last child is the end of the workout, not an exercise. */
+  endPage?: boolean;
   children: ReactNode;
 }
 
@@ -56,7 +56,7 @@ export function ExerciseDeck({
   onProgress,
   axis = "x",
   enabled = true,
-  done,
+  endPage = false,
   children,
 }: ExerciseDeckProps) {
   const pages = Children.toArray(children);
@@ -195,28 +195,20 @@ export function ExerciseDeck({
       axis === "y"
         ? "Swipe up or down or use arrow keys to change exercise."
         : "Swipe or use arrow keys to change exercise.";
-    root.setAttribute(
-      "aria-label",
-      `${label}. Exercise ${index + 1} of ${count}. ${gesture}`,
-    );
+    const exerciseCount = endPage ? Math.max(1, count - 1) : count;
+    const onEnd = endPage && index >= count - 1;
+    const position = onEnd
+      ? "End of the workout."
+      : `Exercise ${index + 1} of ${exerciseCount}.`;
+    root.setAttribute("aria-label", `${label}. ${position} ${gesture}`);
     return () => {
       root.removeAttribute("role");
       root.removeAttribute("aria-label");
       root.removeAttribute("tabindex");
     };
-  }, [axis, count, index, label, paging]);
+  }, [axis, count, endPage, index, label, paging]);
 
   const vertical = axis === "y";
-  const rail =
-    vertical && count > 1 ? (
-      <div className="exercise-rail" aria-hidden="true">
-        {pages.map((_, i) => {
-          const state =
-            i === index ? "is-current" : done?.[i] ? "is-done" : "";
-          return <span key={i} className={`exercise-rail-dot ${state}`.trim()} />;
-        })}
-      </div>
-    ) : null;
 
   if (!paging) {
     return (
@@ -260,7 +252,6 @@ export function ExerciseDeck({
           </div>
         </div>
       </div>
-      {rail}
     </div>
   );
 }

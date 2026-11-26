@@ -2873,46 +2873,26 @@ html[data-mode="light"] .nav-pill-item:active .nav-pill-label {
   position: relative;
 }
 
-.exercise-rail {
-  position: absolute;
-  top: 50%;
-  right: 0.125rem;
-  z-index: 2;
+.exercise-end {
   display: flex;
-  flex-direction: column;
+  height: 100%;
+  min-height: 16rem;
   align-items: center;
-  gap: 6px;
-  pointer-events: none;
-  opacity: 0.4;
-  transform: translateY(-50%);
-  transition: opacity var(--motion-nav) var(--ease-out-expo);
+  justify-content: center;
 }
 
-.exercise-frame:has(.is-paging) .exercise-rail {
-  opacity: 1;
-}
-
-.exercise-rail-dot {
-  width: 5px;
-  height: 5px;
-  border-radius: 999px;
-  background: var(--color-muted);
-  transform: scale(0.8);
-}
-
-.exercise-rail-dot.is-done,
-.exercise-rail-dot.is-current {
+.exercise-end-mark {
+  width: 7.5rem;
+  height: 7.5rem;
   background: var(--color-ink);
-}
-
-.exercise-rail-dot.is-current {
-  transform: scale(1);
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .exercise-rail {
-    transition: none;
-  }
+  -webkit-mask-image: url("/icons/mirin-mark.png");
+  mask-image: url("/icons/mirin-mark.png");
+  -webkit-mask-position: center;
+  mask-position: center;
+  -webkit-mask-repeat: no-repeat;
+  mask-repeat: no-repeat;
+  -webkit-mask-size: contain;
+  mask-size: contain;
 }
 
 .load-pager-root {

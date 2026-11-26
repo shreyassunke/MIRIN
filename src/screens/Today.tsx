@@ -405,6 +405,8 @@ export function Today() {
     exerciseId: string;
     section: "history" | "form";
   } | null>(null);
+  /** The deck index past the last exercise: the MIRIN mark. */
+  const [atEnd, setAtEnd] = useState(false);
   /** Completing fills sets from last session, so it takes a second tap. */
   const [finishArmed, setFinishArmed] = useState(false);
   const [receipt, setReceipt] = useState<SessionReceipt | null>(null);
@@ -546,6 +548,12 @@ export function Today() {
     return () => clearTimeout(timeout);
   }, [finishArmed]);
 
+  const exerciseKey = data?.exerciseIds.join("\0") ?? "";
+  const templateId = data?.currentTemplateId ?? "";
+  useEffect(() => {
+    setAtEnd(false);
+  }, [exerciseKey, templateId]);
+
   const handleDaySwitch = useCallback(
     (id: string, mode: TodaySwitchMode) => {
       if (!data) return;
@@ -562,6 +570,7 @@ export function Today() {
       setSwappingIndex(null);
       setEditingNote(null);
       setSheetFor(null);
+      setAtEnd(false);
     },
     [data],
   );
@@ -628,10 +637,11 @@ export function Today() {
       : "";
   const anyLogged = data.logs.length > 0;
   const showComplete = anyLogged && fillPlan.length === 0;
-  const activeIndex = Math.max(
+  const exerciseIndex = Math.max(
     0,
     data.exercises.findIndex((e) => e.id === activeId),
   );
+  const activeIndex = atEnd ? data.exercises.length : exerciseIndex;
   function patchDraft(exerciseId: string, partial: Partial<StageDraft>) {
     setDrafts((prev) => {
       const current = viewDrafts[exerciseId] ?? prev[exerciseId];
@@ -1089,7 +1099,7 @@ export function Today() {
           ) : (
             <div className="header-pill">
               <UnitToggle />
-              {activeExercise ? (
+              {activeExercise && !atEnd ? (
                 <FormVideoButton
                   exerciseId={activeExercise.id}
                   open={
@@ -1106,7 +1116,7 @@ export function Today() {
                   }}
                 />
               ) : null}
-              {activeExercise ? (
+              {activeExercise && !atEnd ? (
                 <ItemOverflow
                   glyph="horizontal"
                   key={activeExercise.id}
@@ -1197,15 +1207,21 @@ export function Today() {
           gestureRootRef={pageSwipeRef}
           axis="y"
           enabled={sheetFor == null}
-          done={data.exercises.map((exercise) => finishedIds.has(exercise.id))}
+          endPage
           onIndexChange={(next) => {
+            setSwappingIndex(null);
+            if (next >= data.exercises.length) {
+              setAtEnd(true);
+              setSheetFor(null);
+              return;
+            }
+            setAtEnd(false);
             const id = data.exercises[next]?.id;
             if (!id) return;
             setFollowDerived(true);
             setSelectedId(id);
-            setSwappingIndex(null);
           }}
-          label={activeDisplayName || "Exercises"}
+          label={atEnd ? "Today" : activeDisplayName || "Exercises"}
         >
           {data.exercises.map((exercise, index) => {
             const draft = viewDrafts[exercise.id];
@@ -1336,6 +1352,9 @@ export function Today() {
               </TodayExercisePage>
             );
           })}
+          <div className="exercise-end">
+            <div className="exercise-end-mark" role="img" aria-label="MIRIN" />
+          </div>
         </ExerciseDeck>
       )}
       </div>

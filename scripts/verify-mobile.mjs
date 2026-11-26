@@ -196,6 +196,33 @@ await expect("open sheet blocks paging", async () =>
 await page.keyboard.press("Escape");
 await page.waitForTimeout(200);
 
+await expect("progress dots are gone", async () =>
+  (await page.locator(".exercise-rail").count()) === 0,
+);
+await page.evaluate(() => window.scrollTo(0, 0));
+const place = await feed.getAttribute("aria-label");
+const counted = place?.match(/Exercise (\d+) of (\d+)/);
+let remaining =
+  counted == null ? 1 : Number(counted[2]) - Number(counted[1]) + 1;
+for (let step = 0; step < remaining && step < 12; step += 1) {
+  const box = await page.locator("[data-exercise-frame]").boundingBox();
+  if (!box) break;
+  const y = box.y + Math.min(box.height * 0.35, 220);
+  await page.mouse.move(box.x + box.width / 2, y);
+  await page.mouse.down();
+  await page.mouse.move(box.x + box.width / 2, y - box.height * 0.55, { steps: 12 });
+  await page.mouse.up();
+  await page.waitForTimeout(700);
+}
+await expect("end of the scroll shows the MIRIN mark", async () => {
+  const label = await feed.getAttribute("aria-label");
+  return (
+    Boolean(label && /End of the workout/.test(label)) &&
+    (await page.locator(".exercise-end-mark").isVisible())
+  );
+});
+await page.screenshot({ path: `${OUT}/workout-end.png` });
+
 // Lazy routes still render.
 await page.goto(`${BASE}/profile/progress`, { waitUntil: "networkidle" });
 await page.waitForTimeout(800);
