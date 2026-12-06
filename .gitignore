@@ -13,3 +13,4 @@ __pycache__/
 .img2threejs
 .img2threejs-forge
 models-src
+.claude/settings.local.json
