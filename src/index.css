@@ -5521,3 +5521,108 @@ a.quote-session:focus-visible {
   }
 }
 
+
+
+/* Gym culture screen palette */
+
+html[data-mode="light"] {
+  --color-bg: #ffffff;
+  --color-surface: #ffffff;
+  --color-surface-raised: #f5f7fa;
+  --color-hairline: #e2e8f0;
+  --color-ink: #161616;
+  --color-muted: #52525b;
+}
+
+html {
+  --culture-teal: #5eead4;
+  --culture-purple: #c4b5fd;
+  --culture-blue: #93c5fd;
+}
+
+html[data-mode="light"] {
+  --culture-teal: #0f766e;
+  --culture-purple: #6d28d9;
+  --culture-blue: #1d4ed8;
+}
+
+/* Individual screen accents */
+
+[data-culture="Gym etiquette"] {
+  --culture-color: var(--culture-teal);
+}
+
+[data-culture="Personal reflection"] {
+  --culture-color: var(--culture-purple);
+}
+
+[data-culture="Training together"] {
+  --culture-color: var(--culture-blue);
+}
+
+/* Headings and important text */
+
+[data-culture] h1,
+[data-culture] h2,
+[data-culture] summary span.font-semibold,
+[data-culture] summary svg,
+[data-culture] label span.font-semibold {
+  color: var(--culture-color);
+}
+
+[data-culture] nav a[aria-current="page"] {
+  color: var(--culture-color);
+}
+
+[data-culture] input[type="checkbox"] {
+  accent-color: var(--culture-color);
+}
+
+[data-culture] button[aria-pressed="true"] {
+  color: var(--culture-color);
+  border-color: var(--culture-color);
+  background: color-mix(
+    in srgb,
+    var(--culture-color) 8%,
+    transparent
+  );
+}
+
+[data-culture] .btn-primary:not(:disabled) {
+  background: var(--culture-color);
+  color: #0a0a0a;
+}
+
+html[data-mode="light"]
+[data-culture] .btn-primary:not(:disabled) {
+  color: #ffffff;
+}
+
+/* Sidebar colors */
+
+a[href="/profile/culture/etiquette"] {
+  color: var(--culture-teal);
+}
+
+a[href="/profile/culture/reflection"] {
+  color: var(--culture-purple);
+}
+
+a[href="/profile/culture/together"] {
+  color: var(--culture-blue);
+}
+
+/* MIRIN home accents */
+html {
+  --home-teal: #5eead4;
+  --home-purple: #c4b5fd;
+  --home-blue: #93c5fd;
+}
+html[data-mode="light"] {
+  --home-teal: #0f766e;
+  --home-purple: #6d28d9;
+  --home-blue: #1d4ed8;
+}
+.mirin-home-feature:hover {
+  border-color: color-mix(in srgb, currentColor 45%, var(--color-hairline));
+}

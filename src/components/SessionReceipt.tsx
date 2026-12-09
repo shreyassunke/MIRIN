@@ -1,3 +1,4 @@
+import { Link } from "react-router-dom";
 import type { SessionReceipt } from "../lib/receipt";
 
 /** The closed session, in the logbook's voice. One action leaves it. */
@@ -40,6 +41,9 @@ export function SessionReceiptView({
           </>
         ) : null}
       </div>
+      <Link to="/profile/culture/reflection" onClick={onDone} className="flex min-h-11 w-full items-center justify-center rounded-pill border border-hairline px-4 text-sm font-medium text-ink">
+        Reflect on this workout (optional)
+      </Link>
       <button
         type="button"
         className="btn-primary h-12 w-full rounded-pill text-[15px] font-semibold"

@@ -44,6 +44,19 @@ export function Profile() {
           </>
         }
       />
+      <Link
+        to="/profile/culture/etiquette"
+        className="mb-6 flex min-h-16 items-center justify-between gap-4 rounded-xl border border-hairline bg-surface px-4 py-3 transition-colors hover:bg-wash"
+      >
+        <span className="min-w-0">
+          <span className="block text-[15px] font-semibold">Beyond the lift</span>
+          <span className="mt-1 block text-[13px] text-muted">Gym etiquette, reflection, and training together</span>
+        </span>
+        <span aria-hidden="true" className="shrink-0 text-muted">›</span>
+      </Link>
+      <Link to="/home" className="mb-4 flex min-h-12 items-center justify-between rounded-xl border border-hairline bg-surface px-4 text-sm font-medium md:hidden">
+        <span>Home · Explore MIRIN</span><span aria-hidden="true">›</span>
+      </Link>
       <TrendsPane />
     </div>
   );
