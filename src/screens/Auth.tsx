@@ -54,7 +54,7 @@ export function Auth() {
     (location.state as { from?: string } | null)?.from &&
     (location.state as { from: string }).from !== "/auth"
       ? (location.state as { from: string }).from
-      : "/today";
+      : "/home";
 
   const remembered = readRememberedEmail();
   const [mode, setMode] = useState<Mode>("sign-in");

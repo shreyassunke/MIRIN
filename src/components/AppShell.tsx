@@ -145,7 +145,7 @@ export function AppShell({ children }: { children: ReactNode }) {
     <GoalCeremonyProvider>
     <div className="min-h-dvh bg-bg text-ink md:flex">
       {/* Desktop sidebar */}
-      <aside className="hidden w-48 shrink-0 border-r border-hairline md:flex md:flex-col">
+      <aside className="hidden w-56 shrink-0 border-r border-hairline md:flex md:flex-col">
         <div className="sticky top-0 flex min-h-dvh flex-col gap-1 px-4 py-8">
           <span className="mb-6 flex items-center gap-2.5 px-3">
             <img
@@ -157,10 +157,15 @@ export function AppShell({ children }: { children: ReactNode }) {
             />
             <span className="text-lg font-semibold tracking-tight">MIRIN</span>
           </span>
+          <NavLink to="/home" end className={navClass}>
+            <svg viewBox="0 0 24 24" className="h-5 w-5 shrink-0" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M3 10l9-7 9 7v10h-6v-6H9v6H3z" /></svg>
+            <span>Home</span>
+          </NavLink>
           {NAV_ITEMS.map((item) => (
             <NavLink
               key={item.to}
               to={item.to}
+              end={item.to === "/profile" && pathname.startsWith("/profile/culture")}
               className={navClass}
               onPointerDown={(event) => handleTabPointerDown(item.to, event)}
               onClick={(event) => handleTabClick(item.to, event)}
@@ -176,6 +181,49 @@ export function AppShell({ children }: { children: ReactNode }) {
                   {item.label}
                 </>
               )}
+            </NavLink>
+          ))}
+
+          <div className="mx-3 my-3 border-t border-hairline" />
+          <p className="px-3 pb-1 text-[11px] font-medium uppercase tracking-widest text-muted">
+            Gym culture
+          </p>
+          {[
+            {
+              to: "/profile/culture/etiquette",
+              label: "Gym Etiquette",
+              icon: "M12 5v15 M12 5C9 3 5 3 3 4v15c3-1 6-1 9 1 M12 5c3-2 7-2 9-1v15c-3-1-6-1-9 1"
+            },
+            {
+              to: "/profile/culture/reflection",
+              label: "Personal Reflection",
+              icon: "M4 4h12v16H4z M7 8h6 M7 12h6 M7 16h4"
+            },
+            {
+              to: "/profile/culture/together",
+              label: "Training Together",
+              icon: "M10 7a3 3 0 1 0-6 0a3 3 0 1 0 6 0 M2 21v-3a5 5 0 0 1 10 0v3 M16 4a3 3 0 1 1 0 6 M16 13a5 5 0 0 1 6 5v3"
+            }
+          ].map((item) => (
+            <NavLink
+              key={item.to}
+              to={item.to}
+              end
+              className={navClass}
+            >
+              <svg
+                viewBox="0 0 24 24"
+                className="h-5 w-5 shrink-0"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="1.7"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                aria-hidden="true"
+              >
+                <path d={item.icon} />
+              </svg>
+              <span>{item.label}</span>
             </NavLink>
           ))}
           <div className="mt-auto flex items-center gap-2.5 border-t border-hairline pt-4">

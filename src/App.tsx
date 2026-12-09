@@ -28,6 +28,10 @@ import { Log } from "./screens/Log";
 import { Profile, ProfileAccount } from "./screens/Profile";
 import { SplitEditor } from "./screens/SplitEditor";
 import { Today } from "./screens/Today";
+import { Home } from "./screens/Home";
+import { GymEtiquette } from "./screens/culture/GymEtiquette";
+import { PersonalReflection } from "./screens/culture/PersonalReflection";
+import { TrainingTogether } from "./screens/culture/TrainingTogether";
 
 const loadExerciseDetail = () =>
   import("./screens/ExerciseDetail").then((m) => ({
@@ -361,7 +365,8 @@ export default function App() {
       <Route path="/privacy" element={<Privacy />} />
       <Route path="/auth" element={<Auth />} />
       <Route element={<ProtectedLayout />}>
-        <Route path="/" element={<Navigate to="/today" replace />} />
+        <Route path="/" element={<Navigate to="/home" replace />} />
+        <Route path="/home" element={<Home />} />
         <Route path="/today" element={null} />
         <Route path="/exercise/:id" element={<ExerciseDetail />} />
         <Route path="/progress" element={<Navigate to="/profile" replace />} />
@@ -382,6 +387,10 @@ export default function App() {
           <Route index element={null} />
         </Route>
         <Route path="/profile/account" element={<ProfileAccount />} />
+        <Route path="/profile/culture" element={<Navigate to="/profile/culture/etiquette" replace />} />
+        <Route path="/profile/culture/etiquette" element={<GymEtiquette />} />
+        <Route path="/profile/culture/reflection" element={<PersonalReflection />} />
+        <Route path="/profile/culture/together" element={<TrainingTogether />} />
         <Route
           path="/profile/progress"
           element={<Navigate to="/profile" replace />}
@@ -398,7 +407,7 @@ export default function App() {
           element={<Navigate to="/log/body" replace />}
         />
       </Route>
-      <Route path="*" element={<Navigate to="/today" replace />} />
+      <Route path="*" element={<Navigate to="/home" replace />} />
     </Routes>
   );
 }
