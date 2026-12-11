@@ -18,7 +18,7 @@ export const MODE_LABEL: Record<AppearanceMode, string> = {
   dark: "Dark",
 };
 
-const DEFAULT_MODE: AppearanceMode = "dark";
+const DEFAULT_MODE: AppearanceMode = "light";
 
 export function parseMode(value: string | null | undefined): AppearanceMode | null {
   return APPEARANCE_MODES.find((mode) => mode === value) ?? null;
